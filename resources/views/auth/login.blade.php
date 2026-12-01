@@ -1,48 +1,70 @@
 <x-guest-layout>
-    <x-authentication-card>
-        <x-slot name="logo">
-            <x-authentication-card-logo />
-        </x-slot>
+   
 
-        <x-validation-errors class="mb-4" />
+       
+        @section('auth')
+              <!-- COLUNA 2: FORMULÁRIO DE LOGIN -->
+        <div class="auth-col-form">
+             <x-validation-errors class="mb-4" />
+          <span class="badge badge-orange" style="align-self: flex-start; margin-bottom: 10px;">Portal
+            Institucional</span>
+          <h2 style="font-size: 24px; font-weight: 800;">Iniciar Sessão</h2>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+            Introduza os seus dados de acesso ou selecione um perfil abaixo.
+          </p>
 
-        @if (session('status'))
-            <div class="mb-4 font-medium text-sm text-green-600">
-                {{ session('status') }}
+         <!-- <div class="quick-profiles">
+            <span class="quick-profiles-label">Acesso Rápido (Perfis):</span>
+            <div class="quick-profiles-grid">
+              <button type="button" class="quick-btn" onclick="fillLoginPreset('diretor')">Diretor Pedagógico</button>
+              <button type="button" class="quick-btn" onclick="fillLoginPreset('secretaria')">Secretaria
+                Pedagógica</button>
+              <button type="button" class="quick-btn" onclick="fillLoginPreset('professor')">Professor</button>
+              <button type="button" class="quick-btn" onclick="fillLoginPreset('encarregado')">Encarregado</button>
             </div>
-        @endif
+          </div>-->
 
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
+          <form id="login-form1"  action="{{route('login')}}" method="post">
+             @csrf
+           <!-- <div class="form-group">
+              <label class="form-label" for="login-profile">Perfil de Acesso</label>
+              <select id="login-profile" class="form-control">
+                <option value="diretor">Diretor Pedagógico</option>
+                <option value="secretaria">Secretaria Pedagógica</option>
+                <option value="professor">Professor / Coordenador</option>
+                <option value="encarregado">Encarregado de Educação</option>
+              </select>
+            </div>-->
 
-            <div>
-                <x-label for="email" value="{{ __('Email') }}" />
-                <x-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <div class="form-group">
+              <label class="form-label" for="login-email">E-mail Institucional</label>
+              <x-input type="email" id="email" name="email" class="form-control" placeholder="exemplo@quibaula.ao.co"
+                required :value="old('email')" autofocus autocomplete="username" />
+              <div id="err-email" class="error-msg hidden">Introduza um endereço de e-mail válido.</div>
             </div>
 
-            <div class="mt-4">
-                <x-label for="password" value="{{ __('Password') }}" />
-                <x-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" />
+            <div class="form-group">
+              <label class="form-label" for="login-pwd">Palavra-passe</label>
+              <div class="input-with-btn">
+                <input type="password" id="login-pwd" name="password" class="form-control"  required>
+                <button type="button" class="eye-toggle-btn" onclick="togglePwdView()" title="Mostrar/Ocultar senha">
+                  <svg class="svg-icon" viewBox="0 0 24 24">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              <div id="err-pwd" class="error-msg hidden">A palavra-passe deve ter no mínimo 6 caracteres.</div>
             </div>
 
-            <div class="block mt-4">
-                <label for="remember_me" class="flex items-center">
-                    <x-checkbox id="remember_me" name="remember" />
-                    <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-                </label>
-            </div>
+            <button type="submit" class="btn btn-primary"
+              style="width: 100%; padding: 12px; font-size: 14px; margin-top: 6px;">
+              Entrar no Sistema
+            </button>
+          </form>
+        </div>
 
-            <div class="flex items-center justify-end mt-4">
-                @if (Route::has('password.request'))
-                    <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                        {{ __('Forgot your password?') }}
-                    </a>
-                @endif
+        @endsection
 
-                <x-button class="ms-4">
-                    {{ __('Log in') }}
-                </x-button>
-            </div>
-        </form>
-    </x-authentication-card>
+    
 </x-guest-layout>
