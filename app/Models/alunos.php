@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class alunos extends Model
+{
+    use HasFactory;
+    protected $fillable = [
+        'genero',
+        'data_nascimento',
+        'estado',
+        'nome_pai',
+        'nome_mae',
+        'identidade',
+        'data_emissao',
+        'user_id',
+        'encarregado_id'
+    ];
+}
