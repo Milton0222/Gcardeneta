@@ -27,6 +27,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'isAluno',
+        'isEncarregado',
+        'isProfessor',
+        'isPedagogico',
+        'isSecretaria',
+        'isCordenador',
+        'isMembro'
     ];
 
     /**

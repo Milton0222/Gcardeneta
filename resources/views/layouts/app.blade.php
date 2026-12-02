@@ -46,7 +46,7 @@
                 <a href="/">
                     <div class="sidebar-header">
                         <div class="sidebar-brand">
-                            <div class="sidebar-logo">CQ</div>
+                            <div class="sidebar-logo"></div>
                             <div>
                                 <strong style="font-size: 13px; display: block;">Colégio da Quibaúla</strong>
                                 <span style="font-size: 11px; color: var(--primary); font-weight: 700;">Caderneta Digital</span>
@@ -63,7 +63,7 @@
 
                 <nav class="sidebar-nav">
                     <div class="nav-section-title">Principal</div>
-                    <button class="nav-item-btn active" id="nav-dashboard" onclick="openAdminSection('dashboard', this)">
+                    <button class="nav-item-btn active" id="nav-dashboard" onclick="return window.location.href=`{{route('dashboard')}}`">
                         <span class="nav-left-label">
                             <svg class="svg-icon" viewBox="0 0 24 24">
                                 <rect x="3" y="3" width="7" height="7" />

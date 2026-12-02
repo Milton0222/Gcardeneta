@@ -16,6 +16,14 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
+            $table->boolean('isAluno')->default(0);
+            $table->boolean('isEncarregado')->default(0);
+            $table->boolean('isProfessor')->default(0);
+            $table->boolean('isPedagogico')->default(0);
+            $table->boolean('isSecretaria')->default(0);
+            $table->boolean('isCordenador')->default(0);
+            $table->boolean('isMembro')->default(0);
+
             $table->string('password');
             $table->rememberToken();
             $table->foreignId('current_team_id')->nullable();
