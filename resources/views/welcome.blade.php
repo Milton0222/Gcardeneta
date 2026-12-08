@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Laravel</title>
+        <title>Caderneta Digital| Bem vindo</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -12,7 +12,7 @@
         <link rel="stylesheet" href="{{asset('assetes/css/style.css')}}">
         
     </head>
-    <body class="antialiased">
+    <body class="antialiased" id="loading">
          <!-- ===================================================================== -->
   <!-- BARRA SUPERIOR DE APRESENTAÇÃO DO TFC                                 -->
   <!-- ===================================================================== -->
@@ -23,9 +23,9 @@
         <span>CADERNETA DIGITAL • COLÉGIO DA QUIBAÚLA</span>
       </div>
       <div class="demo-nav-group">
-        <button class="demo-nav-btn active" id="top-btn-landing" onclick="switchMainView('landing')">1. Início</button>
-        <button class="demo-nav-btn" id="top-btn-login" onclick="switchMainView('login')">2. Autenticação</button>
-        <button class="demo-nav-btn" id="top-btn-admin" onclick="switchMainView('admin')">3. Painel
+        <button class="demo-nav-btn active" id="top-btn-landing" onclick="return window.location.href='#loading'">Início</button>
+        <button class="demo-nav-btn" id="top-btn-login" onclick="window.location.href='#modulos'">Modulos</button>
+        <button class="demo-nav-btn" id="top-btn-admin" onclick="return window.location.href=`{{route('dashboard')}}`">Painel
           Administrativo</button>
       </div>
     </div>
@@ -39,7 +39,7 @@
   <!-- ===================================================================== -->
   <div id="view-landing" style="display: flex; flex-direction: column; flex: 1;">
 
-    <header class="landing-header">
+    <header class="landing-header" >
       <div class="container landing-header-inner">
         <div class="school-brand">
           <div class="school-emblem">
@@ -67,7 +67,7 @@
     </header>
 
     <!-- Banner Hero Sintético com Fotografia Escolar no Fundo -->
-    <section class="hero-photo-banner">
+    <section class="hero-photo-banner" >
       <div class="container">
         <div class="hero-photo-content">
           <span class="hero-pill">Ensino Secundário (I Ciclo) • 7.ª, 8.ª e 9.ª Classes</span>
@@ -91,7 +91,7 @@
     </section>
 
     <!-- 4 Cartões Sintéticos dos Módulos -->
-    <section class="modules-compact-section">
+    <section class="modules-compact-section" id="modulos">
       <div class="container">
         <div class="modules-compact-grid">
           <div class="module-mini-card">

@@ -1,4 +1,7 @@
 <x-guest-layout>
+     @section('auth1')
+  Criação de Perfil
+  @endsection
 
     @section('auth')
 

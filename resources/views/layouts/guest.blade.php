@@ -30,7 +30,7 @@
           </svg>
           Voltar ao Início
         </button>
-        <span class="badge badge-orange">Acesso Restrito • Colégio da Quibaúla</span>
+        <span class="badge badge-orange">@yield('auth1') • Colégio da Quibaúla</span>
       </div>
     </div>
 
