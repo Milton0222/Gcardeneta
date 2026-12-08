@@ -18,10 +18,10 @@ return new class extends Migration
             $table->float('nota',8,2)->default(0);
 
             $table->unsignedBigInteger('matricula_id');
-            $table->unsignedMediumInteger('disciplina_id');
+            $table->unsignedBigInteger('disciplina_id');
 
             $table->foreign('matricula_id')->references('id')->on('matriculas')->onUpdate('cascade');
-            $table->foreign('disciplina_id')->references('id')->on('disciplinas')->onUpdate('cascade');
+            $table->foreign('disciplina_id')->references('id')->on('discplinas')->onUpdate('cascade');
 
             $table->timestamps();
         });

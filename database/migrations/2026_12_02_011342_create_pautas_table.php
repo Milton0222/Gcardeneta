@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedBigInteger('comissao_id');
 
             $table->foreign('turma_id')->references('id')->on('turmas')->onUpdate('cascade');
-            $table->foreign('disciplina_id')->references('id')->on('disciplinas')->onUpdate('cascade');
+            $table->foreign('disciplina_id')->references('id')->on('discplinas')->onUpdate('cascade');
             $table->foreign('comissao_id')->references('id')->on('comissoes')->onUpdate('cascade');
 
 

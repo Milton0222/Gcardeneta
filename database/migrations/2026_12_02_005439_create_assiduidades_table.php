@@ -19,8 +19,8 @@ return new class extends Migration
             $table->unsignedBigInteger('matricula_id');
             $table->unsignedBigInteger('professor_id');
 
-            $table->foreign('matricula_id')->references('id')->on('matriculas')->on('cascade');
-            $table->foreign('professor_id')->references('id')->on('professores')->on('cascade');
+            $table->foreign('matricula_id')->references('id')->on('matriculas')->onUpdate('cascade');
+            $table->foreign('professor_id')->references('id')->on('funcionarios')->onUpdate('cascade');
 
             $table->timestamps();
         });

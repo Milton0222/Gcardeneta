@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('pauta_itens', function (Blueprint $table) {
             $table->id();
             $table->enum('situcao',['Apto','N/Apto','Recurso']);
-            $table->float('mc');
-            $table->float('mt');
-            $table->float('mf');
-            $table->float('npt');
+            $table->float('mc')->default(0);
+            $table->float('mt')->default(0);
+            $table->float('mf')->default(0);
+            $table->float('npt')->default(0);
 
             $table->unsignedBigInteger('pauta_id');
             $table->unsignedBigInteger('matricula_id');

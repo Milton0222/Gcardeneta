@@ -20,8 +20,8 @@ return new class extends Migration
 
            // $table->primary(['professor_id','disciplina_id']);
 
-            $table->foreign('professor_id')->references('id')->on('professores')->onUpdate('cascade');
-            $table->foreign('disciplina_id')->references('id')->on('disciplinas')->onUpdate('cascade');
+            $table->foreign('professor_id')->references('id')->on('funcionarios')->onUpdate('cascade');
+            $table->foreign('disciplina_id')->references('id')->on('discplinas')->onUpdate('cascade');
             $table->foreign('classe_id')->references('id')->on('classes')->onUpdate('cascade');
             $table->foreign('lectivo_id')->references('id')->on('ano_lectivos')->onUpdate('cascade');
 
