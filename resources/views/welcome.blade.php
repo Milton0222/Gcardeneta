@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Caderneta Digital| Bem vindo</title>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="{{asset('assetes/css/style.css')}}">
-        
-    </head>
-    <body class="antialiased" id="loading">
-         <!-- ===================================================================== -->
+  <title>Caderneta Digital| Bem vindo</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{asset('assetes/css/style.css')}}">
+
+</head>
+
+<body class="antialiased" id="loading">
+  <!-- ===================================================================== -->
   <!-- BARRA SUPERIOR DE APRESENTAÇÃO DO TFC                                 -->
   <!-- ===================================================================== -->
   <div class="demo-top-bar">
@@ -25,13 +27,14 @@
       <div class="demo-nav-group">
         <button class="demo-nav-btn active" id="top-btn-landing" onclick="return window.location.href='#loading'">Início</button>
         <button class="demo-nav-btn" id="top-btn-login" onclick="window.location.href='#modulos'">Modulos</button>
-        <button class="demo-nav-btn" id="top-btn-admin" onclick="return window.location.href=`{{route('dashboard')}}`">Painel
+        @if(Auth::user()) <button class="demo-nav-btn" id="top-btn-admin" onclick="return window.location.href=`{{route('dashboard')}}`">Painel
           Administrativo</button>
+        @endif
       </div>
     </div>
   </div>
 
-   <!-- Notificações Toast -->
+  <!-- Notificações Toast -->
   <div id="toast-stack" class="toast-stack"></div>
 
   <!-- ===================================================================== -->
@@ -39,7 +42,7 @@
   <!-- ===================================================================== -->
   <div id="view-landing" style="display: flex; flex-direction: column; flex: 1;">
 
-    <header class="landing-header" >
+    <header class="landing-header">
       <div class="container landing-header-inner">
         <div class="school-brand">
           <div class="school-emblem">
@@ -55,6 +58,7 @@
           </div>
         </div>
 
+        @if(!Auth::user())
         <button class="btn btn-primary" onclick=" return window.location.href=`{{route('login')}}`">
           <svg class="svg-icon" viewBox="0 0 24 24">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
@@ -63,11 +67,15 @@
           </svg>
           Aceder ao Sistema
         </button>
+        @else
+        <button class="demo-nav-btn" id="top-btn-admin" onclick="return window.location.href=`{{route('dashboard')}}`">Painel
+          Administrativo</button>
+        @endif
       </div>
     </header>
 
     <!-- Banner Hero Sintético com Fotografia Escolar no Fundo -->
-    <section class="hero-photo-banner" >
+    <section class="hero-photo-banner">
       <div class="container">
         <div class="hero-photo-content">
           <span class="hero-pill">Ensino Secundário (I Ciclo) • 7.ª, 8.ª e 9.ª Classes</span>
@@ -79,12 +87,14 @@
             Encarregados de Educação.
           </p>
           <div class="hero-actions">
+            @if(!Auth::user())
             <button class="btn btn-primary" onclick="return window.location.href=`{{route('login')}}`">Iniciar Sessão</button>
             <button class="btn btn-outline"
               style="background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.35);"
               onclick="return window.location.href=`{{route('register')}}`">
               Criar conta
             </button>
+            @endif
           </div>
         </div>
       </div>
@@ -191,6 +201,7 @@
     </footer>
   </div>
 
-        
-    </body>
+
+</body>
+
 </html>

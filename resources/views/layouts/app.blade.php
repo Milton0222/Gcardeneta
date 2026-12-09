@@ -29,10 +29,8 @@
                 <span>CADERNETA DIGITAL • COLÉGIO DA QUIBAÚLA</span>
             </div>
             <div class="demo-nav-group">
-                <button class="demo-nav-btn active" id="top-btn-landing" onclick="switchMainView('landing')">1. Início</button>
-                <button class="demo-nav-btn" id="top-btn-login" onclick="switchMainView('login')">2. Autenticação</button>
-                <button class="demo-nav-btn" id="top-btn-admin" onclick="switchMainView('admin')">3. Painel
-                    Administrativo</button>
+                <button class="demo-nav-btn active" id="top-btn-landing" onclick="return window.location.href='/'">Pagina Inicial</button>
+
             </div>
         </div>
     </div>
@@ -243,10 +241,31 @@
                     <!-- Utilizador + Botão de Opções (Ver Perfil, Mudar Tema, Terminar Sessão) -->
                     <div class="header-dropdown-wrap">
                         <button type="button" class="user-menu-trigger" onclick="toggleHeaderPopover('user-popover')">
-                            <div id="hdr-avatar" class="user-avatar-circle">FA</div>
+                            <div id="hdr-avatar" class="user-avatar-circle">
+                                  @php 
+                                      $word= explode(" ", Auth::user()->name);
+                                      $first=$word[0][0];
+                                      $second=$word[1][0];
+                                  @endphp
+                                {{$first}}{{$second}}</div>
                             <div class="user-info-text">
-                                <span id="hdr-user-name" class="user-info-name">Dr. Fernando Almeida</span>
-                                <span id="hdr-user-role" class="user-info-role">Diretor Pedagógico</span>
+                                <span id="hdr-user-name" class="user-info-name">{{Auth::user()->name}}</span>
+                                <span id="hdr-user-role" class="user-info-role">
+
+                                    @if(Auth::user()->isPedagogico)
+                                        Diretor Pedagógico.
+                                    @elseif(Auth::user()->isSecretaria)
+                                      Secretaria Pedagoógica.
+                                    @elseif(Auth::user()->isProfessor)
+                                      Professor.
+                                    @elseif(Auth::user()->isMembro)
+                                      Comissão de Avaliação.
+                                    @elseif(Auth::user()->isEncarregado)
+                                      Encarregado de Educação.
+                                    @elseif(Auth::user()->isAluno)
+                                     Aluno.
+                                     @endif
+                                </span>
                             </div>
                             <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24">
                                 <polyline points="6 9 12 15 18 9" />
