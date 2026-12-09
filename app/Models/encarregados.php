@@ -13,4 +13,8 @@ class encarregados extends Model
         'parentesco',
         'user_id'
     ];
+
+    public function perfilEncarregado(){
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

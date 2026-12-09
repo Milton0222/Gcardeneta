@@ -11,6 +11,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="{{asset('assetes/css/style.css')}}">
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -91,10 +92,12 @@
                         <div class="dropdown-menu-list">
                             <button class="dropdown-sub-btn" id="sub-sec-turmas" onclick="openAdminSection('sec-turmas', this)">Gestão
                                 de Turmas</button>
+                            <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Aluno.index')}}`">Gestão
+                                de Alunos</button>
                             <button class="dropdown-sub-btn" id="sub-sec-disciplinas"
                                 onclick="openAdminSection('sec-disciplinas', this)">Gestão de Disciplinas</button>
-                            <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick="openAdminSection('sec-alunos', this)">Gestão
-                                de Alunos</button>
+                                  <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Encarregado.index')}}`">Gestão
+                                de Encarregados</button>
                             <button class="dropdown-sub-btn" id="sub-sec-funcionarios"
                                 onclick="openAdminSection('sec-funcionarios', this)">Gestão de Funcionários</button>
                         </div>
@@ -159,7 +162,7 @@
                         </button>
                         <div class="dropdown-menu-list">
                             <button class="dropdown-sub-btn" id="sub-enc-boletim"
-                                onclick="openAdminSection('enc-boletim', this)">Boletim Escolar Digital</button>
+                                onclick="return window.location.href=`{{route('Consulta.create')}}`">Boletim Escolar Digital</button>
                         </div>
                     </div>
 
@@ -206,9 +209,7 @@
                         </svg>
                     </button>
                     <div>
-                        <h2 id="admin-section-title" class="header-page-title">Dashboard Estatístico</h2>
-                        <p id="admin-section-sub" class="header-page-sub">Indicadores académicos e consulta rápida de pautas • Ano
-                            Letivo 2026</p>
+                        @yield('modulo-title')
                     </div>
                 </div>
 

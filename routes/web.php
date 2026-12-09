@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\alunoController;
+use App\Http\Controllers\consultaController;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\encarregadoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,7 +27,15 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+
+    //gerir alunos
+    Route::resource('/Aluno', alunoController::class);
+
+    //consultas alunos, boletim
+    Route::resource('/Consulta', consultaController::class);
+
+    //gerir encarregados
+    Route::resource('/Encarregado', encarregadoController::class);
+
+    Route::get('/dashboard', [Controller::class, 'dashboard'])->name('dashboard');
 });

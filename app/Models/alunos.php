@@ -19,4 +19,12 @@ class alunos extends Model
         'user_id',
         'encarregado_id'
     ];
+
+    public function perfilAluno(){
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function encarregado(){
+        return $this->belongsTo(encarregados::class, 'encarregado_id');
+    }
 }
