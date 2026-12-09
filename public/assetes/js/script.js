@@ -540,14 +540,14 @@
     // 5. MODAIS DE REGISTO (TURMAS, FUNCIONÁRIOS, ALUNOS, DISCIPLINAS, COMISSÃO)
     // -----------------------------------------------------------------------
     function openRegisterModal(type, preselectId = null) {
-      const box = document.getElementById('register-modal-content');
+      const box = document.getElementById('register-modal-content1');
       const closeBtnHtml = `
         <button type="button" class="modal-close-x" onclick="forceCloseRegisterModal()" title="Fechar">
           <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       `;
 
-      if (type === 'turma') {
+      if (type === 'turma1') {
         const profOptions = funcionariosData
           .filter(f => f.tipo === 'Professor')
           .map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
@@ -563,7 +563,7 @@
           <form onsubmit="saveTurmaModal(event)">
             <div class="form-row-2">
               <div class="form-group">
-                <label class="form-label">Classe</label>
+                <label class="form-label">Classes</label>
                 <select id="m-turma-classe" class="form-control" required>
                   <option value="7.ª Classe">7.ª Classe</option>
                   <option value="8.ª Classe">8.ª Classe</option>
@@ -604,49 +604,9 @@
             </div>
           </form>
         `;
-      } else if (type === 'funcionario') {
+      } else if (type === 'funcionario1') {
         box.innerHTML = `
-          <div class="modal-head">
-            <div>
-              <span class="badge badge-orange">Recursos Humanos • Tabela Funcionários</span>
-              <h3 style="font-size: 18px; font-weight: 800; margin-top: 6px;">Registar Funcionário / Docente</h3>
-            </div>
-            ${closeBtnHtml}
-          </div>
-          <form onsubmit="saveFuncionarioModal(event)">
-            <div class="form-group">
-              <label class="form-label">Nome Completo</label>
-              <input type="text" id="m-func-nome" class="form-control" placeholder="Ex: Prof. António Tchivela" required>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label">Tipo / Perfil</label>
-                <select id="m-func-tipo" class="form-control" required>
-                  <option value="Professor">Professor</option>
-                  <option value="Secretaria Pedagógica">Secretaria Pedagógica</option>
-                  <option value="Diretor Pedagógico">Diretor Pedagógico</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Especialidade</label>
-                <input type="text" id="m-func-esp" class="form-control" placeholder="Ex: História e Geografia" required>
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label">Telefone</label>
-                <input type="tel" id="m-func-tel" class="form-control" placeholder="+244 923 000 000" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">E-mail Institucional</label>
-                <input type="email" id="m-func-email" class="form-control" placeholder="nome@colegioquibaula.ed.ao" required>
-              </div>
-            </div>
-            <div class="modal-actions-row">
-              <button type="button" class="btn btn-outline" onclick="forceCloseRegisterModal()">Cancelar</button>
-              <button type="submit" class="btn btn-primary">Registar Funcionário</button>
-            </div>
-          </form>
+          
         `;
       } else if (type === 'aluno') {
         const turmaOptions = turmasData

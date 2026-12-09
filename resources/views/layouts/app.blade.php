@@ -90,7 +90,7 @@
                             </svg>
                         </button>
                         <div class="dropdown-menu-list">
-                            <button class="dropdown-sub-btn" id="sub-sec-turmas" onclick="openAdminSection('sec-turmas', this)">Gestão
+                            <button class="dropdown-sub-btn" id="sub-sec-turmas" onclick="return window.location.href=`{{route('Turma.index')}}`">Gestão
                                 de Turmas</button>
                             <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Aluno.index')}}`">Gestão
                                 de Alunos</button>
@@ -99,7 +99,7 @@
                                   <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Encarregado.index')}}`">Gestão
                                 de Encarregados</button>
                             <button class="dropdown-sub-btn" id="sub-sec-funcionarios"
-                                onclick="openAdminSection('sec-funcionarios', this)">Gestão de Funcionários</button>
+                                onclick="return window.location.href=`{{route('Funcionario.index')}}`">Gestão de Funcionários</button>
                         </div>
                     </div>
 
@@ -336,7 +336,11 @@
     <!-- ===================================================================== -->
     <div id="register-modal-backdrop" class="center-modal-backdrop hidden" onclick="closeRegisterModal(event)">
         <div class="center-modal-card" onclick="event.stopPropagation()">
-            <div id="register-modal-content"></div>
+            <div id="register-modal-content">
+        
+                @yield('conteudo')
+
+            </div>
         </div>
     </div>
 

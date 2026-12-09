@@ -5,6 +5,8 @@ use App\Http\Controllers\consultaController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\encarregadoController;
+use App\Http\Controllers\funcController;
+use App\Http\Controllers\turmaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +39,14 @@ Route::middleware([
 
     //gerir encarregados
     Route::resource('/Encarregado', encarregadoController::class);
+
+    //gerir turmas
+    Route::resource('/Turma', turmaController::class);
+
+    //gerir funcionarios
+    Route::resource('/Funcionario', funcController::class);
+
+    //configuracoes
 
     Route::prefix('configuracao')->name('configuracao.')->controller(ConfiguracaoController::class)->group(function () {
         Route::get('/', 'index')->name('index');

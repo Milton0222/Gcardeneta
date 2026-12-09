@@ -14,4 +14,9 @@ class funcionarios extends Model
         'telefone',
         'user_id'
     ];
+
+
+    public function funcionario(){
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }
