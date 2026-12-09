@@ -13,21 +13,17 @@
             Institucional</span>
         <h2 style="font-size: 24px; font-weight: 800;">Criar conta</h2>
         <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-            Introduza os seus dados de acesso e selecione um perfil abaixo.
+            Introduza os seus dados de contacto de acesso e clica em Criar perfil.
         </p>
 
 
 
         <form method="POST" action="{{ route('register') }}">
         @csrf
-            <div class="form-group">
-                <label class="form-label" for="login-profile">Perfil de Acesso</label>
-                <select id="register-profile" class="form-control" required>
-
-                    <option value="">Selecionar</option>
-                    <option value="aluno">Aluno</option>
-                    <option value="encarregado">Encarregado de Educação</option>
-                </select>
+            <div class="form-group mt-5">
+                <label class="form-label" for="login-profile">Contacto Telefonico</label>
+                <x-input type="number" class="form-control" placeholder="9xxxxxxxx" name="telefone" id="telefone" required :value="old('telefone')"/>
+               
             </div>
             <div class="form-group">
                 <label class="form-label" for="login-email">Nome Completo</label>

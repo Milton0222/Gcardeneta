@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\encarregados;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -26,10 +27,20 @@ class CreateNewUser implements CreatesNewUsers
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();
 
-        return User::create([
+       $user= User::create([
             'name' => $input['name'],
             'email' => $input['email'],
+            'isEncarregado'=>1,
             'password' => Hash::make($input['password']),
         ]);
+
+        //associar o utilizador a um encarregado.
+
+        encarregados::create([
+            'telefone'=>$input['telefone'],
+            'user_id'=>$user['id']
+        ]);
+
+        return $user;
     }
 }
