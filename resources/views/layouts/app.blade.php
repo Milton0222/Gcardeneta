@@ -184,6 +184,9 @@
                         <div class="dropdown-menu-list">
                             <button class="dropdown-sub-btn" id="sub-adm-logs" onclick="openAdminSection('adm-logs', this)">Logs de
                                 Auditoria</button>
+                            @if(Auth::user()->isPedagogico)
+                                <button class="dropdown-sub-btn" onclick="return window.location.href=`{{route('configuracao.index')}}`">Configuração do Sistema</button>
+                            @endif
                         </div>
                     </div>
                 </nav>

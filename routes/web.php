@@ -3,6 +3,7 @@
 use App\Http\Controllers\alunoController;
 use App\Http\Controllers\consultaController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\encarregadoController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,17 @@ Route::middleware([
 
     //gerir encarregados
     Route::resource('/Encarregado', encarregadoController::class);
+
+    Route::prefix('configuracao')->name('configuracao.')->controller(ConfiguracaoController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/anos-lectivos', 'storeAnoLectivo')->name('anos.store');
+        Route::put('/anos-lectivos/{anoLectivo}', 'updateAnoLectivo')->name('anos.update');
+        Route::delete('/anos-lectivos/{anoLectivo}', 'destroyAnoLectivo')->name('anos.destroy');
+        Route::post('/classes', 'storeClasse')->name('classes.store');
+        Route::put('/classes/{classe}', 'updateClasse')->name('classes.update');
+        Route::delete('/classes/{classe}', 'destroyClasse')->name('classes.destroy');
+        Route::put('/utilizadores/{user}/niveis-acesso', 'updateNiveisAcesso')->name('acessos.update');
+    });
 
     Route::get('/dashboard', [Controller::class, 'dashboard'])->name('dashboard');
 });
