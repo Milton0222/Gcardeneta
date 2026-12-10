@@ -47,7 +47,7 @@ class alunoController extends Controller
         $dados = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'unique:users'],
-            'genero' => ['required', 'in: F,M'],
+            'genero' => ['required', 'in:F,M'],
             'data_nascimento' => ['required', 'date'],
             'nome_pai' => ['required', 'string', 'max:100'],
             'nome_mae' => ['required', 'string', 'max:100'],

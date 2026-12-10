@@ -6,6 +6,20 @@
   @endsection
 
   @section('content')
+   @if (session('error'))
+            <div class="card-box" role="alert">{{ session('error') }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div class="card-box" role="alert">
+                <strong>Não foi possível guardar os dados:</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
   <div class="card-header">
     <div>
@@ -15,6 +29,21 @@
     <button type="button" class="btn btn-primary" onclick="openRegisterModal()">
       + Registar Novo Aluno
     </button>
+  </div>
+  <div class="filters-bar">
+    <div class="filter-item">
+      <label for="flt-classe">Nome do Aluno</label>
+      <input type="text" id="filternome" class="filter-select" placeholder="informe o nome completo do aluno" oninput="filter()">
+    </div>
+    <div class="filter-item">
+      <label for="flt-turma">Encarregado</label>
+      <select id="filterencarregado" class="filter-select" onchange="filter()">
+        <option value="">--Clica para Selecionar--</option>
+        @foreach($encarregados as $encare)
+        <option value="{{$encare->id}}">{{$encare->perfilEncarregado->name}}-#{{$encare->telefone}}</option>
+        @endforeach
+      </select>
+    </div>
   </div>
   <div class="table-responsive">
     <table>
@@ -235,7 +264,7 @@
     }
   }
 
-  function update(aluno){
+  function update(aluno) {
     openRegisterModal();
   }
 </script>
