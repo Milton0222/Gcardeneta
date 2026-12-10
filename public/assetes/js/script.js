@@ -605,77 +605,9 @@
           </form>
         `;
       } else if (type === 'funcionario1') {
-        box.innerHTML = `
-          
-        `;
-      } else if (type === 'aluno') {
-        const turmaOptions = turmasData
-          .map(t => `<option value="${t.classe} - ${t.designacao}">${t.classe} - ${t.designacao} (${t.turno})</option>`).join('');
-
-        box.innerHTML = `
-          <div class="modal-head">
-            <div>
-              <span class="badge badge-orange">Secretaria Pedagógica • RF-3</span>
-              <h3 style="font-size: 18px; font-weight: 800; margin-top: 6px;">Registar Aluno & Encarregado</h3>
-            </div>
-            ${closeBtnHtml}
-          </div>
-          <form onsubmit="saveAlunoModal(event)">
-            <div class="form-group">
-              <label class="form-label">Nome Completo do Aluno</label>
-              <input type="text" id="m-alu-nome" class="form-control" placeholder="Ex: Sebastião Manuel Ngueve" required>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label">Género</label>
-                <select id="m-alu-gen" class="form-control" required>
-                  <option value="Masculino">Masculino</option>
-                  <option value="Feminino">Feminino</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Data de Nascimento</label>
-                <input type="date" id="m-alu-nasc" class="form-control" value="2012-05-10" required>
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label">Turma de Alocação</label>
-                <select id="m-alu-turma" class="form-control" required>${turmaOptions}</select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Modalidade de Matrícula</label>
-                <select id="m-alu-mod" class="form-control" required>
-                  <option value="Matrícula Normal">Matrícula Normal</option>
-                  <option value="Fora de Prazo">Matrícula Fora de Prazo</option>
-                  <option value="Transferência">Transferência</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Nome do Encarregado de Educação</label>
-              <input type="text" id="m-alu-enc" class="form-control" placeholder="Ex: Sr. Domingos Ngueve" required>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label">Parentesco</label>
-                <select id="m-alu-par" class="form-control" required>
-                  <option value="Pai">Pai</option>
-                  <option value="Mãe">Mãe</option>
-                  <option value="Tutor / Tio(a)">Tutor / Tio(a)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Telefone do Encarregado</label>
-                <input type="tel" id="m-alu-tel" class="form-control" placeholder="+244 923 000 000" required>
-              </div>
-            </div>
-            <div class="modal-actions-row">
-              <button type="button" class="btn btn-outline" onclick="forceCloseRegisterModal()">Cancelar</button>
-              <button type="submit" class="btn btn-primary">Confirmar Matrícula</button>
-            </div>
-          </form>
-        `;
+        
+      } else if (type === 'aluno1') {
+       
       } else if (type === 'disciplina') {
         const profOptions = funcionariosData
           .filter(f => f.tipo === 'Professor')

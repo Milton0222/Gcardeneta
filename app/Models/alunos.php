@@ -14,7 +14,7 @@ class alunos extends Model
         'estado',
         'nome_pai',
         'nome_mae',
-        'identidade',
+        'itentidade',
         'data_emissao',
         'user_id',
         'encarregado_id'

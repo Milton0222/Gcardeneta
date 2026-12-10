@@ -162,7 +162,7 @@
                         </button>
                         <div class="dropdown-menu-list">
                             <button class="dropdown-sub-btn" id="sub-enc-boletim"
-                                onclick="return window.location.href=`{{route('Consulta.create')}}`">Boletim Escolar Digital</button>
+                                onclick="return window.location.href=`{{route('Consulta.index')}}`">Boletim Escolar Digital</button>
                         </div>
                     </div>
 

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\encarregados;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class encarregadoController extends Controller
 {
@@ -17,6 +19,10 @@ class encarregadoController extends Controller
 
         if(filled($request->telefone)){
             $query->where('telefone',$request->telefone);
+        }
+
+        if(Auth::user()->isEncarregado){
+            $query->where('user_id',Auth::user()->id);
         }
           $encarregados=$query->orderby('created_at', 'desc')->get();
 
@@ -60,9 +66,32 @@ class encarregadoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request,$id)
     {
         //
+        if(Auth::user()->isPedagogico || Auth::user()->isEncarregado || Auth::user()->isSecretaria){
+
+                $encarregado=encarregados::findorfail($id);
+                $user=User::findorfail($encarregado['user_id']);
+
+                //atualizar dados de utilizadore
+                $user->update([
+                    'name'=>$request->name,
+                    'email'=> strtolower($request->email),
+                ]);
+
+                //atualizar dados de encarregado.
+                $encarregado->update([
+                    'telefone'=>$request->telefone,
+                ]);
+                alert('Editanto dados...',$user['name'].' Dados actualizados.', 'success');
+             
+
+        }else{
+               alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+        }
+
+        return redirect()->route('Encarregado.index');
     }
 
     /**
