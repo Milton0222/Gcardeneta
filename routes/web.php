@@ -57,6 +57,7 @@ Route::middleware([
         Route::put('/classes/{classe}', 'updateClasse')->name('classes.update');
         Route::delete('/classes/{classe}', 'destroyClasse')->name('classes.destroy');
         Route::put('/utilizadores/{user}/niveis-acesso', 'updateNiveisAcesso')->name('acessos.update');
+        Route::delete('/utilizador/{id}','destroyUser')->name('user.destroy');
     });
 
     Route::get('/dashboard', [Controller::class, 'dashboard'])->name('dashboard');

@@ -206,7 +206,14 @@
                                         @endforeach
                                     </div>
                                 </td>
-                                <td><button form="acessos-utilizador-{{ $utilizador->id }}" type="submit" class="btn btn-soft" title="Salvar modififacações"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button></td>
+                                <td class="flex flex items-center gap-4">
+                                    <button form="acessos-utilizador-{{ $utilizador->id }}" type="submit" class="btn btn-soft" title="Salvar modififacações"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>
+                                     <form method="POST" action="{{ route('configuracao.user.destroy', $utilizador->id) }}" onsubmit="return confirm('Tem a certeza que pretende apagar este ano lectivo?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
+                                    </form>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

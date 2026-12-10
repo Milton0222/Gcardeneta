@@ -47,10 +47,10 @@
       <div class="form-group">
         <label class="form-label" for="login-pwd">Palavra-passe</label>
         <div class="input-with-btn">
-          <input type="password" id="login-pwd" name="password" class="form-control" required>
+          <input type="password" id="login-pwd" placeholder="Informe sua palavras passe" name="password" class="form-control" required>
           <button type="button" class="eye-toggle-btn" onclick="togglePwdView()" title="Mostrar/Ocultar senha">
             <svg class="svg-icon" viewBox="0 0 24 24">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
               <circle cx="12" cy="12" r="3" />
             </svg>
           </button>

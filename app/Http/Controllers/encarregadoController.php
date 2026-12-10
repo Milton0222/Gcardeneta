@@ -10,10 +10,15 @@ class encarregadoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         //
-          $encarregados=encarregados::orderby('created_at', 'desc')->get();
+        $query =encarregados::query();
+
+        if(filled($request->telefone)){
+            $query->where('telefone',$request->telefone);
+        }
+          $encarregados=$query->orderby('created_at', 'desc')->get();
 
         
 

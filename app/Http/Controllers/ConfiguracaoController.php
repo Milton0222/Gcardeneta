@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\ano_lectivos;
 use App\Models\classes;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -185,6 +186,23 @@ class ConfiguracaoController extends Controller
             alert($user['name'],'Níveis de acesso actualizados', 'success');
         });
 
+        return redirect()->route('configuracao.index');
+    }
+
+    public function destroyUser($id){
+        if(Auth::user()->isPedagogico){
+                
+               $user=User::findorfail($id);
+            if(Auth::user()->id !=$user['id']){
+                    $user->delete();
+                    alert('Apagando dados...',$user['name'].' Dados apagados.', 'success');
+            }else{
+                alert('Apagando dados...', 'Impossível apagar um utilizador autenticado.', 'warning');
+            }
+                
+        }else{
+          alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+        }
         return redirect()->route('configuracao.index');
     }
 }

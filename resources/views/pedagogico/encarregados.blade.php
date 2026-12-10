@@ -14,6 +14,13 @@
             + Registar Novo Aluno
         </button>
     </div>
+     <div class="filters-bar">
+        <div class="filter-item">
+            <label for="flt-classe">Contacto</label>
+            <input type="text" id="filtertelefone" class="filter-select" placeholder="informe seu contacto sem o codigo do pais" oninput="scheduleFilter()">
+        </div>
+
+    </div>
     <div class="table-responsive">
         <table>
             <thead>
@@ -58,3 +65,21 @@
 
     @endsection
 </x-app-layout>
+<script>
+      let filterTimeout;
+
+      function scheduleFilter() {
+        clearTimeout(filterTimeout);
+        filterTimeout = setTimeout(filter, 700);
+      }
+
+      function filter(){
+        const telefone=document.getElementById('filtertelefone').value.trim();
+
+        if(!telefone)return;
+
+        const params=new URLSearchParams();
+        if(telefone)params.append('telefone', telefone);
+        window.location.href='/Encarregado?'+ params.toString();
+      }
+</script>
