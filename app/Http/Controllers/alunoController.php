@@ -7,6 +7,7 @@ use App\Models\encarregados;
 use App\Models\matriculas;
 use App\Models\turmas;
 use App\Models\User;
+use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -16,14 +17,23 @@ class alunoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(ClientRequest $request = null)
     {
         //
-        $alunos = alunos::orderby('created_at', 'desc')->get();
+        $request = $request ?: request();
+        $query = alunos::query();
+
+        if (filled($request->identidade)) {
+            $query->where('itentidade', $request->itentidade)->orWhere('id', $request->itentidade);
+        }
+        if (filled($request->encarregado)) {
+            $query->where('encarregado_id', $request->encarregado);
+        }
+        $alunos = $query->orderby('created_at', 'desc')->get();
         $encarregados = encarregados::orderby('created_at', 'desc')->get();
         $turmas = turmas::orderby('created_at', 'desc')->get();
 
-     //   dd($alunos);
+        //   dd($alunos);
 
         return view('pedagogico.alunos', compact('alunos', 'encarregados', 'turmas'));
     }
@@ -43,7 +53,7 @@ class alunoController extends Controller
     {
         //validar dados
 
-      // dd($request->all());
+        // dd($request->all());
         $dados = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'unique:users'],
@@ -78,7 +88,7 @@ class alunoController extends Controller
                 $encaregadoStore = encarregados::create([
                     'parentesco' => $request->parentesco,
                     'telefone' => $request->telefone,
-                    'user_id' => $user1['user_id']
+                    'user_id' => $user1['id']
                 ]);
                 //registar aluno
                 $aluno =  alunos::create([
@@ -93,7 +103,7 @@ class alunoController extends Controller
                 ]);
             } elseif ($request->opcao == 2) {
                 //registar aluno
-                 
+
                 $aluno = alunos::create([
                     'genero' => $dados['genero'],
                     'data_nascimento' => $dados['data_nascimento'],
@@ -118,10 +128,10 @@ class alunoController extends Controller
         //alocar aluno a uma turma
         if ($request->turma_id != null) {
             //fazer upload
-            if($request->foto!=null){
-                $extensao=$request->foto->extension();
-                $nomeFoto=strtotime('now').".".$extensao;
-                $request->foto->move(public_path('assetes/arquivos'),$nomeFoto);
+            if ($request->foto != null) {
+                $extensao = $request->foto->extension();
+                $nomeFoto = strtotime('now') . "." . $extensao;
+                $request->foto->move(public_path('assetes/arquivos'), $nomeFoto);
             }
             matriculas::create([
                 'aluno_id' => $aluno['id'],
@@ -132,15 +142,19 @@ class alunoController extends Controller
             ]);
         }
         alert('Registando Aluno...', $dados['name'] . ' Dados registado, consultar Ficha de Matricula.', 'success');
-        return redirect()->route('Aluno.index');
+        return redirect()->route('Aluno.show',$aluno['id']);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show($id)
     {
-        //
+        //buscar ficha tecnica
+
+        $aluno=alunos::with('perfilAluno','encarregado','matriculas')->get();
+
+        return view('pedagogico.aluno_ficha', compact('aluno'));
     }
 
     /**
@@ -154,9 +168,47 @@ class alunoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
-        //
+        //validar
+        $dados = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required',],
+            'genero' => ['required', 'in:F,M'],
+            'data_nascimento' => ['required', 'date'],
+            'nome_pai' => ['required', 'string', 'max:100'],
+            'nome_mae' => ['required', 'string', 'max:100'],
+            'itentidade' => ['nullable', 'max:14', 'min:10'],
+            'data_emissao' => ['nullable', 'date']
+        ]);
+
+        if (Auth::user()->isSecretaria || Auth::user()->isPedagogico || Auth::user()->isEncarregado) {
+            $aluno = alunos::findorfail($id);
+            $user = User::findorfail($aluno['user_id']);
+
+            //editar dados de acesso
+            $user->update([
+                'name' => $dados['name'],
+                'email' => strtolower($dados['email'])
+            ]);
+
+            //editar dados do aluno
+
+            $aluno->update([
+                'genero' => $dados['genero'],
+                'data_nascimento' => $dados['data_nascimento'],
+                'nome_pai' => $dados['nome_pai'],
+                'nome_mae' => $dados['nome_mae'],
+                'itentidade' => $dados['itentidade'],
+                'data_emissao' => $dados['data_emissao'],
+
+            ]);
+            alert('Editando Aluno...', $dados['name'] . ' Dados actualizado, consultar Ficha de Matricula.', 'success');
+        } else {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+        }
+
+        return redirect()->route('Aluno.index');
     }
 
     /**
@@ -165,5 +217,21 @@ class alunoController extends Controller
     public function destroy(string $id)
     {
         //
+        if (Auth::user()->isSecretaria || Auth::user()->isPedagogico || Auth::user()->isEncarregado) {
+            $aluno = alunos::findorfail($id);
+            $user = User::findorfail($aluno['user_id']);
+            $aluno->delete();
+            if (Auth::user()->id != $user['id']) {
+                $user->delete();
+            } else {
+                return redirect()->back();
+            }
+
+            alert('Apagando Dados...', $user['name'] . ' Dados apagados', 'success');
+        } else {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+        }
+
+        return redirect()->route('Aluno.index');
     }
 }

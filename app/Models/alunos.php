@@ -27,4 +27,8 @@ class alunos extends Model
     public function encarregado(){
         return $this->belongsTo(encarregados::class, 'encarregado_id');
     }
+
+    public function matriculas(){
+        return $this->hasMany(matriculas::class, 'aluno_id');
+    }
 }
