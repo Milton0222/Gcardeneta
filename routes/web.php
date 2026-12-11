@@ -4,6 +4,7 @@ use App\Http\Controllers\alunoController;
 use App\Http\Controllers\consultaController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ConfiguracaoController;
+use App\Http\Controllers\disciplinaController;
 use App\Http\Controllers\encarregadoController;
 use App\Http\Controllers\funcController;
 use App\Http\Controllers\turmaController;
@@ -45,6 +46,9 @@ Route::middleware([
 
     //gerir funcionarios
     Route::resource('/Funcionario', funcController::class);
+
+    //gerir disciplina
+    Route::resource('/Disciplina', disciplinaController::class);
 
     //configuracoes
 

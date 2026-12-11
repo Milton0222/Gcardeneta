@@ -614,47 +614,7 @@
           .map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
 
         box.innerHTML = `
-          <div class="modal-head">
-            <div>
-              <span class="badge badge-orange">Matriz Curricular MED • RF-2</span>
-              <h3 style="font-size: 18px; font-weight: 800; margin-top: 6px;">Registar Disciplina & Alocação</h3>
-            </div>
-            ${closeBtnHtml}
-          </div>
-          <form onsubmit="saveDisciplinaModal(event)">
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label">Nome da Disciplina</label>
-                <input type="text" id="m-disc-nome" class="form-control" placeholder="Ex: Empreendedorismo" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Carga Horária Semanal (h)</label>
-                <input type="number" id="m-disc-carga" class="form-control" value="3" min="1" max="10" required>
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label">Classe</label>
-                <select id="m-disc-classe" class="form-control" required>
-                  <option value="7.ª Classe">7.ª Classe</option>
-                  <option value="8.ª Classe">8.ª Classe</option>
-                  <option value="9.ª Classe">9.ª Classe</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Turma</label>
-                <input type="text" id="m-disc-turma" class="form-control" value="Turma A" required>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Professor Atribuído</label>
-              <select id="m-disc-prof" class="form-control" required>${profOptions}</select>
-            </div>
-            <div class="modal-actions-row">
-              <button type="button" class="btn btn-outline" onclick="forceCloseRegisterModal()">Cancelar</button>
-              <button type="submit" class="btn btn-primary">Guardar Disciplina</button>
-            </div>
-          </form>
+          
         `;
       } else if (type === 'comissao') {
         box.innerHTML = `

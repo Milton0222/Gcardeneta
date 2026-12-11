@@ -95,7 +95,7 @@
                             <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Aluno.index')}}`">Gestão
                                 de Alunos</button>
                             <button class="dropdown-sub-btn" id="sub-sec-disciplinas"
-                                onclick="openAdminSection('sec-disciplinas', this)">Gestão de Disciplinas</button>
+                                onclick="return window.location.href=`{{route('Disciplina.index')}}`">Gestão de Disciplinas</button>
                             <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Encarregado.index')}}`">Gestão
                                 de Encarregados</button>
                             <button class="dropdown-sub-btn" id="sub-sec-funcionarios"
