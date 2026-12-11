@@ -6,21 +6,7 @@
   @endsection
 
   @section('content')
-  @if (session('error'))
-  <div class="card-box" role="alert">{{ session('error') }}</div>
-  @endif
-
-  @if ($errors->any())
-  <div class="card-box" role="alert">
-    <strong>Não foi possível guardar os dados:</strong>
-    <ul>
-      @foreach ($errors->all() as $error)
-      <li>{{ $error }}</li>
-      @endforeach
-    </ul>
-  </div>
-  @endif
-
+  
   <div class="card-header">
     <div>
       <h3 class="card-title">Fichas de Matrícula de Alunos ({{$alunos->count()}})</h3>

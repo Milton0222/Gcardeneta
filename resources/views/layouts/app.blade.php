@@ -96,7 +96,7 @@
                                 de Alunos</button>
                             <button class="dropdown-sub-btn" id="sub-sec-disciplinas"
                                 onclick="openAdminSection('sec-disciplinas', this)">Gestão de Disciplinas</button>
-                                  <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Encarregado.index')}}`">Gestão
+                            <button class="dropdown-sub-btn" id="sub-sec-alunos" onclick=" return window.location.href=`{{route('Encarregado.index')}}`">Gestão
                                 de Encarregados</button>
                             <button class="dropdown-sub-btn" id="sub-sec-funcionarios"
                                 onclick="return window.location.href=`{{route('Funcionario.index')}}`">Gestão de Funcionários</button>
@@ -185,7 +185,7 @@
                             <button class="dropdown-sub-btn" id="sub-adm-logs" onclick="openAdminSection('adm-logs', this)">Logs de
                                 Auditoria</button>
                             @if(Auth::user()->isPedagogico)
-                                <button class="dropdown-sub-btn" onclick="return window.location.href=`{{route('configuracao.index')}}`">Configuração do Sistema</button>
+                            <button class="dropdown-sub-btn" onclick="return window.location.href=`{{route('configuracao.index')}}`">Configuração do Sistema</button>
                             @endif
                         </div>
                     </div>
@@ -246,29 +246,30 @@
                     <div class="header-dropdown-wrap">
                         <button type="button" class="user-menu-trigger" onclick="toggleHeaderPopover('user-popover')">
                             <div id="hdr-avatar" class="user-avatar-circle">
-                                  @php 
-                                      $word= explode(" ", Auth::user()->name);
-                                      $first=$word[0][0];
-                                      $second=$word[1][0];
-                                  @endphp
-                                {{$first}}{{$second}}</div>
+                                @php
+                                $word= explode(" ", Auth::user()->name);
+                                $first=$word[0][0];
+                                $second=$word[1][0];
+                                @endphp
+                                {{$first}}{{$second}}
+                            </div>
                             <div class="user-info-text">
                                 <span id="hdr-user-name" class="user-info-name">{{Auth::user()->name}}</span>
                                 <span id="hdr-user-role" class="user-info-role">
 
                                     @if(Auth::user()->isPedagogico)
-                                        Diretor Pedagógico.
+                                    Diretor Pedagógico.
                                     @elseif(Auth::user()->isSecretaria)
-                                      Secretaria Pedagoógica.
+                                    Secretaria Pedagoógica.
                                     @elseif(Auth::user()->isProfessor)
-                                      Professor.
+                                    Professor.
                                     @elseif(Auth::user()->isMembro)
-                                      Comissão de Avaliação.
+                                    Comissão de Avaliação.
                                     @elseif(Auth::user()->isEncarregado)
-                                      Encarregado de Educação.
+                                    Encarregado de Educação.
                                     @elseif(Auth::user()->isAluno)
-                                     Aluno.
-                                     @endif
+                                    Aluno.
+                                    @endif
                                 </span>
                             </div>
                             <svg class="svg-icon" style="width: 14px; height: 14px;" viewBox="0 0 24 24">
@@ -316,8 +317,23 @@
 
             <!-- Page Content -->
             <main class="workspace">
+                 @if (session('error'))
+                    <div class="card-box" role="alert">{{ session('error') }}</div>
+                    @endif
+
+                    @if ($errors->any())
+                    <div class="card-box" role="alert">
+                        <strong>Não foi possível guardar os dados:</strong>
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    @endif
                 <div id="sec-dashboard-main" style="display: flex; flex-direction: column; gap: 20px;">
                     @yield('content')
+                   
                     {{ $slot }}
 
                 </div>
@@ -337,7 +353,7 @@
     <div id="register-modal-backdrop" class="center-modal-backdrop hidden" onclick="closeRegisterModal(event)">
         <div class="center-modal-card" onclick="event.stopPropagation()">
             <div id="register-modal-content">
-        
+
                 @yield('conteudo')
 
             </div>
