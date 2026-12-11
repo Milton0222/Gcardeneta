@@ -12,4 +12,8 @@ class discplinas extends Model
         'nome',
         'carga_horaria'
     ];
+
+    public function atribuicao(){
+        return $this->hasMany(atribuicoes::class,'disciplia_id');
+    }
 }

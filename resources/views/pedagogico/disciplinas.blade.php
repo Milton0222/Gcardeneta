@@ -14,12 +14,12 @@
             + Registar Nova Disciplina
         </button>
     </div>
-     <div class="filters-bar">
-    <div class="filter-item">
-      <label for="flt-classe">Nome da Disciplina</label>
-      <input type="text" id="filternome" class="filter-select" placeholder="informe uma plavra chava da disciplina" oninput="filter()">
+    <div class="filters-bar">
+        <div class="filter-item">
+            <label for="flt-classe">Nome da Disciplina</label>
+            <input type="text" id="filternome" class="filter-select" placeholder="informe uma plavra chava da disciplina" oninput="filter()">
+        </div>
     </div>
-     </div>
 
     <div class="table-responsive">
         <table>
@@ -36,7 +36,9 @@
                     <td><strong>{{$disciplina->nome}}</strong></td>
                     <td><span class="badge badge-orange">{{$disciplina->carga_horaria}}</span></td>
                     <td class="flex flex items-center gap-4">
-
+                        <button onclick="return window.location.href=`{{route('Disciplina.show', $disciplina->id)}}`" type="button" title="Atribuições pedagógica" class="rounded p-1 text-gray-600 hover:bg-gray-100">
+                            <i aria-hidden="true" class="fa-solid fa-eye"></i>
+                        </button>
                         <button form="" type="submit" onclick="update(@js($disciplina))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>
                         <form method="POST" action="{{route('Disciplina.destroy',$disciplina->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\n{{$disciplina->nome}}:?`)">
                             @csrf
@@ -90,15 +92,16 @@
     @endsection
 </x-app-layout>
 <script>
-    function filter(){
-        const nome=document.getElementById('filternome').value.trim();
+    function filter() {
+        const nome = document.getElementById('filternome').value.trim();
 
-        if(!nome)return;
-        const params=new URLSearchParams();
+        if (!nome) return;
+        const params = new URLSearchParams();
 
-        if(nome)params.append('nome',nome);
-        window.location.href='/Disciplina?'+params.toString();
+        if (nome) params.append('nome', nome);
+        window.location.href = '/Disciplina?' + params.toString();
     }
+
     function update(disciplina) {
         openRegisterModal()
         document.getElementById('modal-title').textContent = `Editar dados da disciplina: ${disciplina.nome}`

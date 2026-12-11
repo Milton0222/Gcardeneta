@@ -49,6 +49,8 @@ Route::middleware([
 
     //gerir disciplina
     Route::resource('/Disciplina', disciplinaController::class);
+    Route::post('/Atribuição/Salvar',[disciplinaController::class,'atribuicaoStore'])->name('atribuicao.store');
+    Route::delete('/Atribuição/{id}',[disciplinaController::class, 'atribuicaoDestroy'])->name('atribuicao.destroy');
 
     //configuracoes
 
