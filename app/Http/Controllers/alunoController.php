@@ -152,9 +152,62 @@ class alunoController extends Controller
     {
         //buscar ficha tecnica
 
-        $aluno=alunos::with('perfilAluno','encarregado','matriculas')->get();
+        $aluno = alunos::with([
+            'perfilAluno',
+            'encarregado.perfilEncarregado',
+            'matriculas.turma.classe',
+            'matriculas.turma.lectivo',
+        ])
+            ->orderByDesc('created_at')
+            ->findOrFail($id);
 
-        return view('pedagogico.aluno_ficha', compact('aluno'));
+        $turmas = turmas::with('classe', 'lectivo')
+            ->orderBy('designacao')
+            ->get();
+
+        return view('pedagogico.aluno_ficha', compact('aluno', 'turmas'));
+    }
+
+    public function matriculaStore(Request $request, $aluno)
+    {
+        $dados = $request->validate([
+            'turma_id' => ['required', 'exists:turmas,id'],
+        ]);
+
+        if (!Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+            return redirect()->back();
+        }
+
+        $aluno = alunos::findOrFail($aluno);
+
+        matriculas::create([
+            'aluno_id' => $aluno->id,
+            'turma_id' => $dados['turma_id'],
+            'estado' => 'Pendente',
+            'cogigo_matricula' => 'CD' . now()->format('Ymd') . '-' . Str::upper(Str::random(6)),
+        ]);
+
+        alert('Registando Matrícula...', 'A matrícula foi adicionada e aguarda confirmação.', 'success');
+        return redirect()->route('Aluno.show', $aluno->id);
+    }
+
+    public function matriculaConfirm($aluno, $matricula)
+    {
+        if (!Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+            return redirect()->back();
+        }
+
+        $aluno = alunos::findOrFail($aluno);
+        $matricula = matriculas::where('aluno_id', $aluno->id)
+            ->where('estado', 'Pendente')
+            ->findOrFail($matricula);
+
+        $matricula->update(['estado' => 'Retido']);
+
+        alert('Confirmando Matrícula...', 'A matrícula foi confirmada com sucesso.', 'success');
+        return redirect()->route('Aluno.show', $aluno->id);
     }
 
     /**

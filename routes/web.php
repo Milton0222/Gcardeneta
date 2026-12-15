@@ -34,6 +34,8 @@ Route::middleware([
 
     //gerir alunos
     Route::resource('/Aluno', alunoController::class);
+    Route::post('/Aluno/{aluno}/matricula', [alunoController::class, 'matriculaStore'])->name('Aluno.matricula.store');
+    Route::patch('/Aluno/{aluno}/matricula/{matricula}/confirmar', [alunoController::class, 'matriculaConfirm'])->name('Aluno.matricula.confirm');
 
     //consultas alunos, boletim
     Route::resource('/Consulta', consultaController::class);
@@ -43,6 +45,8 @@ Route::middleware([
 
     //gerir turmas
     Route::resource('/Turma', turmaController::class);
+    Route::post('/Turma/{turma}/presenca', [turmaController::class, 'presencaStore'])->name('Turma.presenca.store');
+    Route::post('/Turma/{turma}/avaliacao', [turmaController::class, 'avaliacaoStore'])->name('Turma.avaliacao.store');
 
     //gerir funcionarios
     Route::resource('/Funcionario', funcController::class);

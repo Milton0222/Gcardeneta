@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\ano_lectivos;
+use App\Models\assiduidades;
+use App\Models\avaliacoes;
+use App\Models\atribuicoes;
 use App\Models\classes;
 use App\Models\funcionarios;
+use App\Models\matriculas;
 use App\Models\turmas;
 use BaconQrCode\Renderer\RendererStyle\Fill;
 use Illuminate\Http\Client\Request as ClientRequest;
@@ -87,12 +91,109 @@ class turmaController extends Controller
     {
         //
         if(Auth::user()->isProfessor || Auth::user()->isSecretaria || Auth::user()->isPedagogico){
-            $turma=turmas::findorfail($id);
-
+            $turma = turmas::with([
+                'classe',
+                'lectivo',
+                'cordenador.funcionario',
+                'matriculas.aluno.perfilAluno',
+                'matriculas.assiduidades',
+                'matriculas.avaliacoes',
+            ])
+                ->findOrFail($id);
         }else{
              alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+             return redirect()->route('Turma.index');
         }
-        return view('pedagogico.turma_ficha', compact('turma'));
+
+        $disciplinas = atribuicoes::with('disciplina')
+            ->where('classe_id', $turma->classe_id)
+            ->where('lectivo_id', $turma->lectivo_id)
+            ->whereNotNull('disciplina_id')
+            ->get()
+            ->pluck('disciplina')
+            ->filter()
+            ->unique('id')
+            ->values();
+
+        return view('pedagogico.turma_ficha', compact('turma', 'disciplinas'));
+    }
+
+    public function presencaStore(Request $request, $turma)
+    {
+        if (!Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+            return redirect()->back();
+        }
+
+        $dados = $request->validate([
+            'matricula_id' => ['required', 'integer'],
+            'tipo' => ['required', 'in:P,F'],
+            'trimestre' => ['required', 'in:1º trimestre,2º trimestre,3º trimestre'],
+        ]);
+
+        $turma = turmas::findOrFail($turma);
+        $matricula = matriculas::where('turma_id', $turma->id)
+            ->where('estado', 'Retido')
+            ->findOrFail($dados['matricula_id']);
+
+        assiduidades::create([
+            'tipo' => $dados['tipo'],
+            'estado' => 1,
+            'trimestre' => $dados['trimestre'],
+            'matricula_id' => $matricula->id,
+            'professor_id' => $this->professorId($turma),
+        ]);
+
+        alert('Registando Presença...', 'A marcação foi registada com sucesso.', 'success');
+        return redirect()->route('Turma.show', $turma->id);
+    }
+
+    public function avaliacaoStore(Request $request, $turma)
+    {
+        if (!Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+            return redirect()->back();
+        }
+
+        $dados = $request->validate([
+            'matricula_id' => ['required', 'integer'],
+            'disciplina_id' => ['required', 'integer', 'exists:discplinas,id'],
+            'trimestre' => ['required', 'in:1º trimestre,2º trimestre,3º trimestre'],
+            'tipo' => ['required', 'in:Continuas,Prova trimestrais'],
+            'nota' => ['required', 'numeric', 'min:0', 'max:20'],
+        ]);
+
+        $turma = turmas::findOrFail($turma);
+        $matricula = matriculas::where('turma_id', $turma->id)
+            ->where('estado', 'Retido')
+            ->findOrFail($dados['matricula_id']);
+
+        $disciplinaPermitida = atribuicoes::where('classe_id', $turma->classe_id)
+            ->where('lectivo_id', $turma->lectivo_id)
+            ->where('disciplina_id', $dados['disciplina_id'])
+            ->exists();
+
+        if (!$disciplinaPermitida) {
+            return back()->withErrors(['disciplina_id' => 'Esta disciplina não pertence à turma.']);
+        }
+
+        avaliacoes::create([
+            'trimestre' => $dados['trimestre'],
+            'tipo' => $dados['tipo'],
+            'nota' => $dados['nota'],
+            'matricula_id' => $matricula->id,
+            'disciplina_id' => $dados['disciplina_id'],
+        ]);
+
+        alert('Registando Avaliação...', 'A avaliação foi registada com sucesso.', 'success');
+        return redirect()->route('Turma.show', $turma->id);
+    }
+
+    private function professorId(turmas $turma)
+    {
+        $funcionario = funcionarios::where('user_id', Auth::id())->first();
+
+        return $funcionario ? $funcionario->id : $turma->cordenador_id;
     }
 
     /**

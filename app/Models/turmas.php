@@ -29,4 +29,8 @@ class turmas extends Model
     public function lectivo(){
         return $this->belongsTo(ano_lectivos::class,'lectivo_id');
     }
+
+    public function matriculas(){
+        return $this->hasMany(matriculas::class, 'turma_id');
+    }
 }
