@@ -12,6 +12,8 @@ class avaliacoes extends Model
     protected $fillable = [
         'trimestre',
         'tipo',
+        'subtipo',
+        'numero',
         'nota',
         'matricula_id',
         'disciplina_id'

@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\alunoController;
+use App\Http\Controllers\comissoesController;
 use App\Http\Controllers\consultaController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\disciplinaController;
 use App\Http\Controllers\encarregadoController;
 use App\Http\Controllers\funcController;
+use App\Http\Controllers\pautaController;
 use App\Http\Controllers\turmaController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,7 +48,9 @@ Route::middleware([
     //gerir turmas
     Route::resource('/Turma', turmaController::class);
     Route::post('/Turma/{turma}/presenca', [turmaController::class, 'presencaStore'])->name('Turma.presenca.store');
+    Route::post('/Turma/{turma}/mapa-presencas', [turmaController::class, 'mapaPresencasStore'])->name('Turma.mapa-presencas.store');
     Route::post('/Turma/{turma}/avaliacao', [turmaController::class, 'avaliacaoStore'])->name('Turma.avaliacao.store');
+    Route::post('/Turma/{turma}/mapa-avaliacoes', [turmaController::class, 'mapaAvaliacoesStore'])->name('Turma.mapa-avaliacoes.store');
 
     //gerir funcionarios
     Route::resource('/Funcionario', funcController::class);
@@ -55,6 +59,12 @@ Route::middleware([
     Route::resource('/Disciplina', disciplinaController::class);
     Route::post('/Atribuição/Salvar',[disciplinaController::class,'atribuicaoStore'])->name('atribuicao.store');
     Route::delete('/Atribuição/{id}',[disciplinaController::class, 'atribuicaoDestroy'])->name('atribuicao.destroy');
+
+    //gerir pauta
+    Route::resource('/Pauta', pautaController::class);
+
+    //gerrir comissoes
+    Route::resource('/Comissoes', comissoesController::class);
 
     //configuracoes
 

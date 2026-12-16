@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('avaliacoes', function (Blueprint $table) {
+            $table->string('subtipo', 10)->nullable()->after('tipo');
+            $table->unsignedTinyInteger('numero')->nullable()->after('subtipo');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('avaliacoes', function (Blueprint $table) {
+            $table->dropColumn(['subtipo', 'numero']);
+        });
+    }
+};

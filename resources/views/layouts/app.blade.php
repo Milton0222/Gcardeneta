@@ -119,7 +119,7 @@
                         </button>
                         <div class="dropdown-menu-list">
                             <button class="dropdown-sub-btn" id="sub-pauta-consulta"
-                                onclick="openAdminSection('pauta-consulta', this)">Consulta de Pauta e Avaliações</button>
+                                onclick="return window.location.href=`{{route('Pauta.index')}}`">Consulta de Pauta e Avaliações</button>
                             <button class="dropdown-sub-btn" id="sub-cad-assiduidade"
                                 onclick="openAdminSection('cad-assiduidade', this)">Mapa de Assiduidade</button>
                         </div>
@@ -140,7 +140,7 @@
                         </button>
                         <div class="dropdown-menu-list">
                             <button class="dropdown-sub-btn" id="sub-dir-comissao"
-                                onclick="openAdminSection('dir-comissao', this)">Comissões & Membros</button>
+                                onclick="return window.location.href=`{{route('Comissoes.index')}}`">Comissões & Membros</button>
                             <button class="dropdown-sub-btn" id="sub-dir-revisoes"
                                 onclick="openAdminSection('dir-revisoes', this)">Revisão de Notas</button>
                         </div>

@@ -38,13 +38,23 @@
         <article class="card-box">
           <h3 class="card-title">Dados pessoais</h3>
           <p class="card-subtitle">Identificação e nascimento do aluno</p>
-          <dl style="display:grid;gap:12px;margin-top:18px;">
+         
+          <dl style="display:flex;gap:10px;margin-top:10px;">
+             @if($fotoMatricula)
+            <img
+              src="{{ asset('assetes/arquivos/' . $fotoMatricula->foto) }}"
+              alt="Foto tipo passe de {{ $aluno->perfilAluno->name }}"
+              style="display:block;width:90px;height:90px;object-fit:cover;margin:10px 0;border-radius:50%;border:1px solid var(--border-color);"
+            >
+          @else
+            <p class="card-subtitle" style="margin-top:18px;">Nenhuma foto foi carregada para este aluno.</p>
+          @endif
             <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Nome completo</dt><dd>{{ $aluno->perfilAluno->name }}</dd></div>
             <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Género</dt><dd>{{ $aluno->genero === 'M' ? 'Masculino' : 'Feminino' }}</dd></div>
-            <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Data de nascimento</dt><dd>{{ \Carbon\Carbon::parse($aluno->data_nascimento)->format('d/m/Y') }} ({{ $idade }} anos)</dd></div>
-            <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Nº de identidade</dt><dd>{{ $aluno->itentidade ?: 'Não informado' }}</dd></div>
-            <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Data de emissão</dt><dd>{{ $aluno->data_emissao ? \Carbon\Carbon::parse($aluno->data_emissao)->format('d/m/Y') : 'Não informada' }}</dd></div>
           </dl>
+           <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Data de nascimento</dt><dd>{{ \Carbon\Carbon::parse($aluno->data_nascimento)->format('d/m/Y') }} ({{ $idade }} anos)</dd></div>
+           <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Nº de Identificação</dt><dd>{{ $aluno->itentidade ?: 'Não informado' }}</dd></div>
+            <div><dt style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Data de emissão</dt><dd>{{ $aluno->data_emissao ? \Carbon\Carbon::parse($aluno->data_emissao)->format('d/m/Y') : 'Não informada' }}</dd></div>
         </article>
 
         <article class="card-box">
@@ -113,7 +123,7 @@
                 @endforeach
               </select>
             </div>
-            <div style="display:flex;align-items:flex-end;">
+            <div style="display:flex;align-items:center;">
               <button type="submit" class="btn btn-primary">Adicionar matrícula</button>
             </div>
           </div>

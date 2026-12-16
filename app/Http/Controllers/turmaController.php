@@ -11,9 +11,11 @@ use App\Models\funcionarios;
 use App\Models\matriculas;
 use App\Models\turmas;
 use BaconQrCode\Renderer\RendererStyle\Fill;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class turmaController extends Controller
 {
@@ -87,7 +89,7 @@ class turmaController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         //
         if(Auth::user()->isProfessor || Auth::user()->isSecretaria || Auth::user()->isPedagogico){
@@ -115,7 +117,17 @@ class turmaController extends Controller
             ->unique('id')
             ->values();
 
-        return view('pedagogico.turma_ficha', compact('turma', 'disciplinas'));
+        $disciplinaSelecionadaId = (int) $request->query('disciplina_id');
+        if (!$disciplinas->contains('id', $disciplinaSelecionadaId)) {
+            $disciplinaSelecionadaId = $disciplinas->first()->id ?? null;
+        }
+
+        $month = $request->validate([
+            'mes' => ['nullable', 'date_format:Y-m'],
+        ])['mes'] ?? now()->format('Y-m');
+        $attendanceDates = $this->weekdayDatesForMonth($month);
+
+        return view('pedagogico.turma_ficha', compact('turma', 'disciplinas', 'disciplinaSelecionadaId', 'month', 'attendanceDates'));
     }
 
     public function presencaStore(Request $request, $turma)
@@ -146,6 +158,88 @@ class turmaController extends Controller
 
         alert('Registando Presença...', 'A marcação foi registada com sucesso.', 'success');
         return redirect()->route('Turma.show', $turma->id);
+    }
+
+    public function mapaPresencasStore(Request $request, $turma)
+    {
+        if (!Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+            return redirect()->back();
+        }
+
+        $dados = $request->validate([
+            'mes' => ['required', 'date_format:Y-m'],
+            'presencas' => ['required', 'array'],
+            'presencas.*' => ['array'],
+            'presencas.*.*' => ['nullable', 'in:P,F'],
+        ]);
+
+        $turma = turmas::findOrFail($turma);
+        $attendanceDates = $this->weekdayDatesForMonth($dados['mes']);
+        $validDates = array_keys($attendanceDates);
+        $matriculaIds = array_keys($dados['presencas']);
+        $validMatriculaIds = matriculas::where('turma_id', $turma->id)
+            ->where('estado', 'Retido')
+            ->whereIn('id', $matriculaIds)
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+
+        foreach ($dados['presencas'] as $matriculaId => $marcacoes) {
+            if (!in_array((string) $matriculaId, $validMatriculaIds, true)) {
+                return back()->withErrors(['presencas' => 'A lista contém um aluno que não pertence a esta turma.']);
+            }
+
+            foreach (array_keys($marcacoes) as $data) {
+                if (!in_array($data, $validDates, true)) {
+                    return back()->withErrors(['presencas' => 'Só é permitido marcar presenças em dias úteis do mês seleccionado.']);
+                }
+            }
+        }
+
+        $professorId = $this->professorId($turma);
+
+        DB::transaction(function () use ($dados, $turma, $professorId) {
+            foreach ($dados['presencas'] as $matriculaId => $marcacoes) {
+                foreach ($marcacoes as $data => $tipo) {
+                    $criterios = [
+                        'matricula_id' => $matriculaId,
+                        'data' => $data,
+                    ];
+
+                    if ($tipo === null || $tipo === '') {
+                        assiduidades::where($criterios)->delete();
+                        continue;
+                    }
+
+                    assiduidades::updateOrCreate($criterios, [
+                        'tipo' => $tipo,
+                        'estado' => 1,
+                        'trimestre' => null,
+                        'professor_id' => $professorId,
+                    ]);
+                }
+            }
+        });
+
+        alert('Registando Presenças...', 'O mapa mensal foi guardado com sucesso.', 'success');
+
+        return redirect()->to(route('Turma.show', $turma->id).'?mes='.rawurlencode($dados['mes']).'#marcacao-presencas');
+    }
+
+    private function weekdayDatesForMonth(string $month): array
+    {
+        $firstDay = CarbonImmutable::createFromFormat('!Y-m', $month);
+        $dates = [];
+
+        for ($day = 1; $day <= $firstDay->daysInMonth; $day++) {
+            $date = $firstDay->day($day);
+            if ($date->isWeekday()) {
+                $dates[$date->format('Y-m-d')] = $date;
+            }
+        }
+
+        return $dates;
     }
 
     public function avaliacaoStore(Request $request, $turma)
@@ -187,6 +281,95 @@ class turmaController extends Controller
 
         alert('Registando Avaliação...', 'A avaliação foi registada com sucesso.', 'success');
         return redirect()->route('Turma.show', $turma->id);
+    }
+
+    public function mapaAvaliacoesStore(Request $request, $turma)
+    {
+        if (!Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+            return redirect()->back();
+        }
+
+        $dados = $request->validate([
+            'disciplina_id' => ['required', 'integer', 'exists:discplinas,id'],
+            'notas' => ['required', 'array'],
+        ]);
+
+        $turma = turmas::findOrFail($turma);
+        $disciplinaPermitida = atribuicoes::where('classe_id', $turma->classe_id)
+            ->where('lectivo_id', $turma->lectivo_id)
+            ->where('disciplina_id', $dados['disciplina_id'])
+            ->exists();
+
+        if (!$disciplinaPermitida) {
+            return back()->withErrors(['disciplina_id' => 'Esta disciplina não pertence à turma.']);
+        }
+
+        $trimestres = [
+            '1' => '1º trimestre',
+            '2' => '2º trimestre',
+            '3' => '3º trimestre',
+        ];
+
+        foreach ($dados['notas'] as $matriculaId => $linha) {
+            $matricula = matriculas::where('turma_id', $turma->id)
+                ->where('estado', 'Retido')
+                ->find($matriculaId);
+
+            if (!$matricula) {
+                continue;
+            }
+
+            foreach ($trimestres as $chaveTrimestre => $trimestre) {
+                $dadosTrimestre = $linha[$chaveTrimestre] ?? [];
+
+                for ($numero = 1; $numero <= 5; $numero++) {
+                    $nota = $dadosTrimestre['c'.$numero] ?? null;
+                    $criterios = [
+                        'trimestre' => $trimestre,
+                        'tipo' => 'Continuas',
+                        'subtipo' => 'MAC',
+                        'numero' => $numero,
+                        'matricula_id' => $matricula->id,
+                        'disciplina_id' => $dados['disciplina_id'],
+                    ];
+
+                    if ($nota !== null && $nota !== '' && is_numeric($nota) && (float) $nota >= 0 && (float) $nota <= 20) {
+                        avaliacoes::updateOrCreate($criterios, ['nota' => (float) $nota]);
+                    } elseif ($nota !== null && $nota !== '' && (!is_numeric($nota) || (float) $nota < 0 || (float) $nota > 20)) {
+                        return back()->withErrors(['notas' => 'As notas devem estar entre 0 e 20.']);
+                    } else {
+                        avaliacoes::where($criterios)->delete();
+                    }
+                }
+
+                foreach (['PP', 'PT'] as $subtipo) {
+                    $nota = $dadosTrimestre[$subtipo] ?? null;
+                    $criterios = [
+                        'trimestre' => $trimestre,
+                        'tipo' => 'Prova trimestrais',
+                        'subtipo' => $subtipo,
+                        'numero' => null,
+                        'matricula_id' => $matricula->id,
+                        'disciplina_id' => $dados['disciplina_id'],
+                    ];
+
+                    if ($nota !== null && $nota !== '' && is_numeric($nota) && (float) $nota >= 0 && (float) $nota <= 20) {
+                        avaliacoes::updateOrCreate($criterios, ['nota' => (float) $nota]);
+                    } elseif ($nota !== null && $nota !== '' && (!is_numeric($nota) || (float) $nota < 0 || (float) $nota > 20)) {
+                        return back()->withErrors(['notas' => 'As notas devem estar entre 0 e 20.']);
+                    } else {
+                        avaliacoes::where($criterios)->delete();
+                    }
+                }
+            }
+        }
+
+        alert('Registando Mapa de Avaliações...', 'As notas do mapa foram guardadas com sucesso.', 'success');
+        return redirect()->route('Turma.show', [
+            'Turma' => $turma->id,
+            'disciplina_id' => $dados['disciplina_id'],
+        ]);
     }
 
     private function professorId(turmas $turma)

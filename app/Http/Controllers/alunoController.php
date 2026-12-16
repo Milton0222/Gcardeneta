@@ -165,7 +165,10 @@ class alunoController extends Controller
             ->orderBy('designacao')
             ->get();
 
-        return view('pedagogico.aluno_ficha', compact('aluno', 'turmas'));
+        $fotoMatricula = $aluno->matriculas
+            ->first(fn ($matricula) => filled($matricula->foto));
+
+        return view('pedagogico.aluno_ficha', compact('aluno', 'turmas', 'fotoMatricula'));
     }
 
     public function matriculaStore(Request $request, $aluno)

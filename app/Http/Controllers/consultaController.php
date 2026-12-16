@@ -23,6 +23,8 @@ class consultaController extends Controller
 
         }elseif(Auth::user()->isAluno){
              $dados=alunos::where('user_id', Auth::user()->id)->get();
+        }else{
+             $dados=alunos::get();
         }
 //dd($dados);
         return view('consultas.alunos', compact('dados'));

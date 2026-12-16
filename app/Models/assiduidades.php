@@ -12,7 +12,12 @@ class assiduidades extends Model
         'tipo',
         'estado',
         'trimestre',
+        'data',
         'matricula_id',
         'professor_id'
+    ];
+
+    protected $casts = [
+        'data' => 'date',
     ];
 }
