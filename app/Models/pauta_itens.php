@@ -10,7 +10,7 @@ class pauta_itens extends Model
     use HasFactory;
 
     protected $fillable = [
-        'situacao',
+        'situcao',
         'mc','mf','mt','npt',
         'pauta_id','matricula_id'
     ];

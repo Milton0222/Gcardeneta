@@ -65,7 +65,7 @@ class alunoController extends Controller
             'data_emissao' => ['nullable', 'date']
         ]);
 
-        if (Auth::user()->isSecretaria || Auth::user()->isPedagogico) {
+        if (Auth::user()->isSecretaria || Auth::user()->isPedagogico || Auth::user()->isEncarregado) {
             //criar perfil aluno
             $user = User::create([
                 'name' => $dados['name'],
@@ -121,11 +121,8 @@ class alunoController extends Controller
                     'parentesco' => $request->parentesco1
                 ]);
             }
-        } else {
-            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
-        }
 
-        //alocar aluno a uma turma
+             //alocar aluno a uma turma
         if ($request->turma_id != null) {
             //fazer upload
             if ($request->foto != null) {
@@ -142,6 +139,12 @@ class alunoController extends Controller
             ]);
         }
         alert('Registando Aluno...', $dados['name'] . ' Dados registado, consultar Ficha de Matricula.', 'success');
+
+        } else {
+            alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
+        }
+
+       
         return redirect()->route('Aluno.show',$aluno['id']);
     }
 

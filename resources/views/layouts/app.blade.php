@@ -139,6 +139,8 @@
                             </svg>
                         </button>
                         <div class="dropdown-menu-list">
+                            <button class="dropdown-sub-btn" id="sub-dir-auditoria"
+                                onclick="return window.location.href=`{{route('Pauta.create')}}`">Homologação</button>
                             <button class="dropdown-sub-btn" id="sub-dir-comissao"
                                 onclick="return window.location.href=`{{route('Comissoes.index')}}`">Comissões & Membros</button>
                             <button class="dropdown-sub-btn" id="sub-dir-revisoes"

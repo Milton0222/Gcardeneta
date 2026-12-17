@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\alunos;
 use App\Models\atribuicoes;
 use App\Models\avaliacoes;
+use App\Models\comissoes;
 use App\Models\encarregados;
 use App\Models\matriculas;
+use App\Models\pauta_itens;
+use App\Models\pautas;
 use App\Models\turmas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class pautaController extends Controller
 {
@@ -175,7 +180,91 @@ class pautaController extends Controller
      */
     public function create()
     {
-        //
+        $this->garantirAcessoPedagogico();
+
+        $turmas = turmas::with(['classe', 'lectivo'])
+            ->orderBy('classe_id')
+            ->orderBy('designacao')
+            ->get();
+        $comissoes = comissoes::orderBy('designacao')->get();
+
+        $baseFilters = request()->validate([
+            'turma_id' => ['nullable', 'integer', Rule::in($turmas->modelKeys())],
+            'tipo' => ['nullable', 'in:Mini Pauta,Final'],
+            'trimestre' => ['nullable', 'in:1º trimestre,2º trimestre,3º trimestre'],
+        ]);
+
+        $turmaSelecionada = isset($baseFilters['turma_id'])
+            ? $turmas->firstWhere('id', (int) $baseFilters['turma_id'])
+            : null;
+        $tipoSelecionado = $baseFilters['tipo'] ?? 'Mini Pauta';
+        $trimestreSelecionado = $baseFilters['trimestre'] ?? null;
+
+        $disciplinas = $turmaSelecionada
+            ? $this->disciplinasDaTurma($turmaSelecionada)
+            : collect();
+
+        $filters = request()->validate([
+            'disciplina_id' => [
+                'nullable',
+                'integer',
+                Rule::in($disciplinas->pluck('id')->all()),
+            ],
+        ]);
+        $disciplinaSelecionada = isset($filters['disciplina_id'])
+            ? $disciplinas->firstWhere('id', (int) $filters['disciplina_id'])
+            : null;
+
+        $matriculas = collect();
+        $dadosMiniPauta = collect();
+        $dadosPautaFinal = collect();
+        $pautaExistente = null;
+
+        if ($turmaSelecionada && $trimestreSelecionado) {
+            if ($tipoSelecionado === 'Mini Pauta' && $disciplinaSelecionada) {
+                $matriculas = $this->matriculasDaTurma($turmaSelecionada);
+                $dadosMiniPauta = $this->dadosMiniPauta(
+                    $matriculas,
+                    $disciplinaSelecionada->id,
+                    $trimestreSelecionado
+                );
+                $pautaExistente = pautas::where([
+                    'turma_id' => $turmaSelecionada->id,
+                    'trimestre' => $trimestreSelecionado,
+                    'tipo' => 'Mini Pauta',
+                    'disciplina_id' => $disciplinaSelecionada->id,
+                ])->first();
+            } elseif ($tipoSelecionado === 'Final') {
+                $matriculas = $this->matriculasDaTurma($turmaSelecionada);
+                $dadosPautaFinal = $this->dadosPautaFinal(
+                    $matriculas,
+                    $disciplinas,
+                    $trimestreSelecionado
+                );
+                $pautaExistente = pautas::where([
+                    'turma_id' => $turmaSelecionada->id,
+                    'trimestre' => $trimestreSelecionado,
+                    'tipo' => 'Final',
+                    'disciplina_id' => null,
+                ])->first();
+            }
+        }
+
+        return view('pedagogico.homologacao', compact(
+            'turmas',
+            'comissoes',
+            'disciplinas',
+            'baseFilters',
+            'filters',
+            'turmaSelecionada',
+            'tipoSelecionado',
+            'trimestreSelecionado',
+            'disciplinaSelecionada',
+            'matriculas',
+            'dadosMiniPauta',
+            'dadosPautaFinal',
+            'pautaExistente'
+        ));
     }
 
     /**
@@ -183,7 +272,110 @@ class pautaController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $this->garantirAcessoPedagogico();
+
+        $turmas = turmas::all();
+        $comissoes = comissoes::all();
+        $validated = $request->validate([
+            'turma_id' => ['required', 'integer', Rule::in($turmas->modelKeys())],
+            'tipo' => ['required', 'in:Mini Pauta,Final'],
+            'trimestre' => ['required', 'in:1º trimestre,2º trimestre,3º trimestre'],
+            'disciplina_id' => ['nullable', 'integer'],
+            'comissao_id' => ['required', 'integer', Rule::in($comissoes->modelKeys())],
+        ]);
+
+        $turma = $turmas->firstWhere('id', (int) $validated['turma_id']);
+        $disciplinas = $this->disciplinasDaTurma($turma);
+        $disciplinaId = null;
+
+        if ($validated['tipo'] === 'Mini Pauta') {
+            if (empty($validated['disciplina_id'])) {
+                throw ValidationException::withMessages([
+                    'disciplina_id' => 'Seleccione a disciplina para homologar uma mini-pauta.',
+                ]);
+            }
+
+            $disciplinaId = (int) $validated['disciplina_id'];
+            if (!$disciplinas->contains('id', $disciplinaId)) {
+                throw ValidationException::withMessages([
+                    'disciplina_id' => 'A disciplina seleccionada não pertence à turma.',
+                ]);
+            }
+        }
+
+        $matriculas = $this->matriculasDaTurma($turma);
+        if ($matriculas->isEmpty()) {
+            throw ValidationException::withMessages([
+                'turma_id' => 'Não há alunos matriculados nesta turma.',
+            ]);
+        }
+
+        $dadosMiniPauta = collect();
+        $dadosPautaFinal = collect();
+
+        if ($validated['tipo'] === 'Mini Pauta') {
+            $dadosMiniPauta = $this->dadosMiniPauta(
+                $matriculas,
+                $disciplinaId,
+                $validated['trimestre']
+            );
+        } else {
+            $dadosPautaFinal = $this->dadosPautaFinal(
+                $matriculas,
+                $disciplinas,
+                $validated['trimestre']
+            );
+        }
+
+        DB::transaction(function () use (
+            $validated,
+            $turma,
+            $disciplinaId,
+            $matriculas,
+            $dadosMiniPauta,
+            $dadosPautaFinal
+        ) {
+            $pauta = pautas::updateOrCreate(
+                [
+                    'turma_id' => $turma->id,
+                    'trimestre' => $validated['trimestre'],
+                    'tipo' => $validated['tipo'],
+                    'disciplina_id' => $disciplinaId,
+                ],
+                [
+                    'estado' => 'Homologado',
+                    'data_homologado' => now()->toDateString(),
+                    'comissao_id' => $validated['comissao_id'],
+                ]
+            );
+
+            pauta_itens::where('pauta_id', $pauta->id)->delete();
+
+            foreach ($matriculas as $matricula) {
+                $dados = $validated['tipo'] === 'Mini Pauta'
+                    ? $dadosMiniPauta->get($matricula->id)
+                    : $dadosPautaFinal->get($matricula->id);
+
+                pauta_itens::create([
+                    'situcao' => $dados['situacao'] ?? 'N/Apto',
+                    'mc' => $dados['mc'] ?? 0,
+                    'mt' => $dados['mt'] ?? 0,
+                    'mf' => $dados['mf'] ?? 0,
+                    'npt' => $dados['npt'] ?? 0,
+                    'pauta_id' => $pauta->id,
+                    'matricula_id' => $matricula->id,
+                ]);
+            }
+        });
+
+        alert()->success('Pauta homologada com sucesso.');
+
+        return redirect()->route('Pauta.create', [
+            'turma_id' => $validated['turma_id'],
+            'tipo' => $validated['tipo'],
+            'trimestre' => $validated['trimestre'],
+            'disciplina_id' => $disciplinaId,
+        ]);
     }
 
     /**
@@ -216,5 +408,163 @@ class pautaController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    private function garantirAcessoPedagogico(): void
+    {
+        $user = Auth::user();
+
+        if (!$user || (!$user->isPedagogico && !$user->isSecretaria)) {
+            abort(403);
+        }
+    }
+
+    private function disciplinasDaTurma(turmas $turma)
+    {
+        return atribuicoes::with('disciplina')
+            ->where('classe_id', $turma->classe_id)
+            ->where('lectivo_id', $turma->lectivo_id)
+            ->whereNotNull('disciplina_id')
+            ->get()
+            ->pluck('disciplina')
+            ->filter()
+            ->unique('id')
+            ->sortBy('nome')
+            ->values();
+    }
+
+    private function matriculasDaTurma(turmas $turma)
+    {
+        return matriculas::with('aluno.perfilAluno')
+            ->where('turma_id', $turma->id)
+            ->where('estado', 'Retido')
+            ->orderBy('id')
+            ->get();
+    }
+
+    private function dadosMiniPauta($matriculas, int $disciplinaId, string $trimestre)
+    {
+        $avaliacoes = avaliacoes::whereIn('matricula_id', $matriculas->pluck('id'))
+            ->where('disciplina_id', $disciplinaId)
+            ->where('trimestre', $trimestre)
+            ->orderBy('numero')
+            ->orderBy('id')
+            ->get();
+
+        return $this->dadosPorMatricula($matriculas, $avaliacoes);
+    }
+
+    private function dadosPautaFinal($matriculas, $disciplinas, string $trimestre)
+    {
+        $avaliacoes = avaliacoes::whereIn('matricula_id', $matriculas->pluck('id'))
+            ->whereIn('disciplina_id', $disciplinas->pluck('id'))
+            ->where('trimestre', $trimestre)
+            ->orderBy('numero')
+            ->orderBy('id')
+            ->get();
+
+        $avaliacoesPorDisciplina = $avaliacoes->groupBy('disciplina_id');
+
+        return $matriculas->mapWithKeys(function ($matricula) use ($disciplinas, $avaliacoesPorDisciplina) {
+            $dadosDisciplinas = collect();
+            $mediasContinuas = collect();
+            $notasProva = collect();
+            $mediasTrimestrais = collect();
+
+            foreach ($disciplinas as $disciplina) {
+                $notas = $avaliacoesPorDisciplina
+                    ->get($disciplina->id, collect())
+                    ->where('matricula_id', $matricula->id);
+                $dados = $this->calcularDadosNotas($notas);
+                $dadosDisciplinas->put($disciplina->id, $dados);
+
+                if ($dados['mc'] !== null) {
+                    $mediasContinuas->push($dados['mc']);
+                }
+                if ($dados['npt'] !== null) {
+                    $notasProva->push($dados['npt']);
+                }
+                if ($dados['mt'] !== null) {
+                    $mediasTrimestrais->push($dados['mt']);
+                }
+            }
+
+            $situacoes = $dadosDisciplinas->pluck('situacao')->filter();
+            $situacao = 'N/Apto';
+
+            if ($situacoes->isNotEmpty() && !$situacoes->contains('N/Apto')) {
+                $situacao = $situacoes->contains('Recurso') ? 'Recurso' : 'Apto';
+            }
+
+            return [$matricula->id => [
+                'disciplinas' => $dadosDisciplinas,
+                'mc' => $mediasContinuas->isNotEmpty() ? $mediasContinuas->avg() : null,
+                'npt' => $notasProva->isNotEmpty() ? $notasProva->avg() : null,
+                'mt' => $mediasTrimestrais->isNotEmpty() ? $mediasTrimestrais->avg() : null,
+                'mf' => $mediasTrimestrais->isNotEmpty() ? $mediasTrimestrais->avg() : null,
+                'situacao' => $situacao,
+            ]];
+        });
+    }
+
+    private function dadosPorMatricula($matriculas, $avaliacoes)
+    {
+        $avaliacoesPorMatricula = $avaliacoes->groupBy('matricula_id');
+
+        return $matriculas->mapWithKeys(function ($matricula) use ($avaliacoesPorMatricula) {
+            $dados = $this->calcularDadosNotas(
+                $avaliacoesPorMatricula->get($matricula->id, collect())
+            );
+
+            return [$matricula->id => $dados];
+        });
+    }
+
+    private function calcularDadosNotas($notas)
+    {
+        $continuas = $notas->where('tipo', 'Continuas')->values();
+        $continuasComNumero = $continuas
+            ->whereNotNull('numero')
+            ->groupBy('numero')
+            ->map(fn ($notasNumeradas) => $notasNumeradas->first());
+        $continuasSemNumero = $continuas->whereNull('numero')->values();
+        $continuasPorNumero = [];
+
+        for ($numero = 1; $numero <= 5; $numero++) {
+            $continua = $continuasComNumero->get($numero);
+            if (!$continua && $continuasSemNumero->isNotEmpty()) {
+                $continua = $continuasSemNumero->shift();
+            }
+            $continuasPorNumero[$numero] = $continua;
+        }
+
+        $notasContinuas = collect($continuasPorNumero)
+            ->filter()
+            ->map(fn ($nota) => (float) $nota->nota);
+        $pp = $notas->first(fn ($nota) => $nota->tipo === 'Prova trimestrais' && $nota->subtipo === 'PP');
+        $pt = $notas->first(fn ($nota) => $nota->tipo === 'Prova trimestrais' && $nota->subtipo === 'PT');
+        $mc = $notasContinuas->isNotEmpty() ? $notasContinuas->avg() : null;
+        $npt = $pp && $pt ? ((float) $pp->nota + (float) $pt->nota) / 2 : null;
+        $mt = $mc !== null && $npt !== null ? ($mc + $npt) / 2 : null;
+
+        return [
+            'continuas' => $continuasPorNumero,
+            'pp' => $pp,
+            'pt' => $pt,
+            'mc' => $mc,
+            'npt' => $npt,
+            'mt' => $mt,
+            'mf' => $mt,
+            'situacao' => $this->situacaoPorNota($mt),
+        ];
+    }
+
+    private function situacaoPorNota(?float $nota): string
+    {
+        if ($nota === null || $nota < 8) {
+            return 'N/Apto';
+        }
+
+        return $nota < 10 ? 'Recurso' : 'Apto';
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class pautas extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'trimestre',
         'estado',
@@ -16,5 +17,9 @@ class pautas extends Model
         'turma_id',
         'disciplina_id',
         'comissao_id'
+    ];
+
+    protected $casts = [
+        'data_homologado' => 'date',
     ];
 }

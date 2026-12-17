@@ -64,6 +64,8 @@ Route::middleware([
     Route::resource('/Pauta', pautaController::class);
 
     //gerrir comissoes
+    Route::post('/Comissoes/{comissao}/membro', [comissoesController::class, 'membroStore'])->name('Comissoes.membro.store');
+    Route::delete('/Comissoes/membro/{membro}', [comissoesController::class, 'membroDestroy'])->name('Comissoes.membro.destroy');
     Route::resource('/Comissoes', comissoesController::class);
 
     //configuracoes

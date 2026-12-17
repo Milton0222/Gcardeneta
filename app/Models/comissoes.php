@@ -14,4 +14,14 @@ class comissoes extends Model
         'estado',
         'cordenador_id'
     ];
+
+    public function cordenador()
+    {
+        return $this->belongsTo(funcionarios::class, 'cordenador_id');
+    }
+
+    public function membros()
+    {
+        return $this->hasMany(comissao_membros::class, 'comissao_id');
+    }
 }

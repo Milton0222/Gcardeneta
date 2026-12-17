@@ -19,7 +19,7 @@ return new class extends Migration
             $table->enum('tipo',['Mini Pauta','Final']);
 
             $table->unsignedBigInteger('turma_id');
-            $table->unsignedBigInteger('disciplina_id');
+            $table->unsignedBigInteger('disciplina_id')->nullable();
             $table->unsignedBigInteger('comissao_id');
 
             $table->foreign('turma_id')->references('id')->on('turmas')->onUpdate('cascade');
