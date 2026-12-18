@@ -65,7 +65,7 @@ class disciplinaController extends Controller
     public function show($id)
     {
         //
-        if (Auth::user()->isPedagogico || Auth::user()->isSecretario) {
+        if (Auth::user()->isPedagogico || Auth::user()->isSecretaria) {
             $disciplina = discplinas::findorfail($id);
             $classes = classes::orderby('created_at', 'desc')->get();
             $professores = funcionarios::where('tipo', 'Professor')->orderby('created_at', 'desc')->get();

@@ -67,11 +67,13 @@
             '{{$aluno->itentidade}}','{{$aluno->data_emissao}}',
             '{{$aluno->nome_pai}}',
             '{{$aluno->nome_mae}}')" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>
+            @if(Auth::user()->isPedagogico)
             <form method="POST" action="{{route('Aluno.destroy',$aluno->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\n{{$aluno->perfilAluno->name}}:?`)">
               @csrf
               @method('DELETE')
               <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
             </form>
+            @endif
 
           </td>
         </tr>

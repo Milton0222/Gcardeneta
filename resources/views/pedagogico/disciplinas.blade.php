@@ -40,11 +40,13 @@
                             <i aria-hidden="true" class="fa-solid fa-eye"></i>
                         </button>
                         <button form="" type="submit" onclick="update(@js($disciplina))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>
+                        @if(Auth::user()->isPedagogico)
                         <form method="POST" action="{{route('Disciplina.destroy',$disciplina->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\n{{$disciplina->nome}}:?`)">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
                         </form>
+                        @endif
                     </td>
                 </tr>
                 @empty

@@ -76,6 +76,7 @@
 
                     <div class="nav-section-title">Módulos & Registos</div>
 
+                    @if(Auth::user()->isPedagogico || Auth::user()->isSecretaria)
                     <!-- Dropdown 1: Secretaria Pedagógica -->
                     <div class="dropdown-group open" id="dd-secretaria">
                         <button type="button" class="dropdown-toggle" onclick="toggleSidebarDropdown('dd-secretaria')">
@@ -102,8 +103,10 @@
                                 onclick="return window.location.href=`{{route('Funcionario.index')}}`">Gestão de Funcionários</button>
                         </div>
                     </div>
+                    @endif
 
                     <!-- Dropdown 2: Caderneta Escolar -->
+                    @if(Auth::user()->isPedagogico || Auth::user()->isSecretaria || Auth::user()->isAluno || Auth::user()->isEncarregado)
                     <div class="dropdown-group open" id="dd-caderneta">
                         <button type="button" class="dropdown-toggle" onclick="toggleSidebarDropdown('dd-caderneta')">
                             <span class="nav-left-label">
@@ -124,8 +127,10 @@
                                 onclick="return window.location.href=`{{route('consulta.assiduidade')}}`">Mapa de Assiduidade</button>
                         </div>
                     </div>
+                    @endif
 
                     <!-- Dropdown 3: Comissão & Direção Pedagógica -->
+                    @if(Auth::user()->isPedagogico || Auth::user()->isSecretaria || Auth::user()->isMembro || Auth::user()->isCordenador)
                     <div class="dropdown-group open" id="dd-direcao">
                         <button type="button" class="dropdown-toggle" onclick="toggleSidebarDropdown('dd-direcao')">
                             <span class="nav-left-label">
@@ -139,16 +144,42 @@
                             </svg>
                         </button>
                         <div class="dropdown-menu-list">
+                            @if(Auth::user()->isPedagogico || Auth::user()->isSecretaria)
                             <button class="dropdown-sub-btn" id="sub-dir-auditoria"
                                 onclick="return window.location.href=`{{route('Pauta.create')}}`">Homologação</button>
                             <button class="dropdown-sub-btn" id="sub-dir-comissao"
                                 onclick="return window.location.href=`{{route('Comissoes.index')}}`">Comissões & Membros</button>
+                            @endif
+                            @if(Auth::user()->isPedagogico || Auth::user()->isMembro || Auth::user()->isCordenador)
                             <button class="dropdown-sub-btn" id="sub-dir-revisoes"
                                 onclick="return window.location.href=`{{route('pauta.revisao')}}`">Revisão de Notas</button>
+                            @endif
                         </div>
                     </div>
+                    @endif
+
+                    @if(Auth::user()->isPedagogico || Auth::user()->isProfessor)
+                    <div class="dropdown-group open" id="dd-professor">
+                        <button type="button" class="dropdown-toggle" onclick="toggleSidebarDropdown('dd-professor')">
+                            <span class="nav-left-label">
+                                <svg class="svg-icon" viewBox="0 0 24 24">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                                </svg>
+                                Turmas Pedagógicas
+                            </span>
+                            <svg class="svg-icon chevron-icon" viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu-list">
+                            <button class="dropdown-sub-btn" onclick="return window.location.href=`{{route('Turma.index')}}`">Fichas das Turmas</button>
+                        </div>
+                    </div>
+                    @endif
 
                     <!-- Dropdown 4: Encarregado & Aluno -->
+                    @if(Auth::user()->isPedagogico || Auth::user()->isAluno || Auth::user()->isEncarregado)
                     <div class="dropdown-group" id="dd-encarregado">
                         <button type="button" class="dropdown-toggle" onclick="toggleSidebarDropdown('dd-encarregado')">
                             <span class="nav-left-label">
@@ -167,8 +198,10 @@
                                 onclick="return window.location.href=`{{route('Consulta.index')}}`">Boletim Escolar Digital</button>
                         </div>
                     </div>
+                    @endif
 
                     <!-- Dropdown 5: Auditoria -->
+                    @if(Auth::user()->isPedagogico)
                     <div class="dropdown-group" id="dd-admin">
                         <button type="button" class="dropdown-toggle" onclick="toggleSidebarDropdown('dd-admin')">
                             <span class="nav-left-label">
@@ -184,13 +217,11 @@
                             </svg>
                         </button>
                         <div class="dropdown-menu-list">
-                            <!--<button class="dropdown-sub-btn" id="sub-adm-logs" onclick="openAdminSection('adm-logs', this)">Logs de
-                                Auditoria</button>-->
-                            @if(Auth::user()->isPedagogico)
+                            <button class="dropdown-sub-btn" onclick="return window.location.href=`{{route('Auditoria.index')}}`">Logs de Auditoria</button>
                             <button class="dropdown-sub-btn" onclick="return window.location.href=`{{route('configuracao.index')}}`">Configuração do Sistema</button>
-                            @endif
                         </div>
                     </div>
+                    @endif
                 </nav>
             </div>
 
@@ -267,6 +298,8 @@
                                     Professor.
                                     @elseif(Auth::user()->isMembro)
                                     Comissão de Avaliação.
+                                    @elseif(Auth::user()->isCordenador)
+                                    Coordenador da Comissão.
                                     @elseif(Auth::user()->isEncarregado)
                                     Encarregado de Educação.
                                     @elseif(Auth::user()->isAluno)

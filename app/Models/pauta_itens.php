@@ -14,4 +14,9 @@ class pauta_itens extends Model
         'mc','mf','mt','npt',
         'pauta_id','matricula_id'
     ];
+
+    public function matricula()
+    {
+        return $this->belongsTo(matriculas::class, 'matricula_id');
+    }
 }

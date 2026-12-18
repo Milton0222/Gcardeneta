@@ -42,6 +42,10 @@ class PautaHomologacaoTest extends TestCase
             'npt' => 12,
             'mt' => 13,
         ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'service' => 'Homologação de pauta',
+            'entity_type' => 'Pauta',
+        ]);
     }
 
     public function test_pedagogical_user_can_homologate_a_final_pauta_without_a_discipline(): void
@@ -72,6 +76,71 @@ class PautaHomologacaoTest extends TestCase
             'situcao' => 'Apto',
             'mf' => 13,
         ]);
+    }
+
+    public function test_commission_members_and_coordinator_must_approve_a_homologated_pauta(): void
+    {
+        $dados = $this->criarEstruturaAcademica();
+        $this->actingAs($dados['pedagogico']);
+
+        $this->post(route('Pauta.store'), [
+            'turma_id' => $dados['turma_id'],
+            'tipo' => 'Mini Pauta',
+            'trimestre' => '1º trimestre',
+            'disciplina_id' => $dados['disciplina_ids'][0],
+            'comissao_id' => $dados['comissao_id'],
+        ]);
+
+        $pautaId = DB::table('pautas')->value('id');
+        $membros = [
+            $this->criarMembroDaComissao($dados['comissao_id'], 'Membro 1'),
+            $this->criarMembroDaComissao($dados['comissao_id'], 'Membro 2'),
+        ];
+
+        $this->actingAs($membros[0]['user'])
+            ->post(route('Pauta.revisar', $pautaId), ['decisao' => 'Aprovado'])
+            ->assertRedirect(route('pauta.revisao', ['pauta_id' => $pautaId]));
+
+        $this->actingAs($membros[1]['user'])
+            ->post(route('Pauta.revisar', $pautaId), ['decisao' => 'Aprovado']);
+
+        $this->actingAs($membros[0]['user'])
+            ->get(route('pauta.revisao', ['pauta_id' => $pautaId]))
+            ->assertOk()
+            ->assertSee('Em análise');
+
+        $this->actingAs($dados['coordenador'])
+            ->post(route('Pauta.revisar', $pautaId), ['decisao' => 'Aprovado']);
+
+        $this->actingAs($membros[0]['user'])
+            ->get(route('pauta.revisao', ['pauta_id' => $pautaId]))
+            ->assertOk()
+            ->assertSee('Aprovado');
+    }
+
+    public function test_any_commission_member_can_invalidate_a_homologated_pauta(): void
+    {
+        $dados = $this->criarEstruturaAcademica();
+        $this->actingAs($dados['pedagogico']);
+
+        $this->post(route('Pauta.store'), [
+            'turma_id' => $dados['turma_id'],
+            'tipo' => 'Mini Pauta',
+            'trimestre' => '1º trimestre',
+            'disciplina_id' => $dados['disciplina_ids'][0],
+            'comissao_id' => $dados['comissao_id'],
+        ]);
+
+        $pautaId = DB::table('pautas')->value('id');
+        $membro = $this->criarMembroDaComissao($dados['comissao_id'], 'Membro');
+
+        $this->actingAs($membro['user'])
+            ->post(route('Pauta.revisar', $pautaId), ['decisao' => 'Invalidado']);
+
+        $this->actingAs($membro['user'])
+            ->get(route('pauta.revisao', ['pauta_id' => $pautaId]))
+            ->assertOk()
+            ->assertSee('Invalidado');
     }
 
     private function criarEstruturaAcademica(): array
@@ -175,10 +244,29 @@ class PautaHomologacaoTest extends TestCase
 
         return [
             'pedagogico' => $pedagogico,
+            'coordenador' => $cordenador,
             'turma_id' => $turmaId,
             'disciplina_ids' => $disciplinaIds,
             'comissao_id' => $comissaoId,
             'matricula_id' => $matriculaId,
         ];
+    }
+
+    private function criarMembroDaComissao(int $comissaoId, string $nome): array
+    {
+        $user = User::factory()->create(['name' => $nome, 'isMembro' => true]);
+        $funcionarioId = DB::table('funcionarios')->insertGetId([
+            'tipo' => 'Professor',
+            'especialidade' => 'Matemática',
+            'telefone' => '90000' . random_int(100, 999),
+            'user_id' => $user->id,
+        ]);
+        DB::table('comissao_membros')->insert([
+            'funcao' => 'Vogal',
+            'funcionario_id' => $funcionarioId,
+            'comissao_id' => $comissaoId,
+        ]);
+
+        return ['user' => $user, 'funcionario_id' => $funcionarioId];
     }
 }

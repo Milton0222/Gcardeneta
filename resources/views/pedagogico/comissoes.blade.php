@@ -54,12 +54,14 @@
                                     onclick="openCommissionModal(this)">
                                     Editar comissão
                                 </button>
+                                @if(Auth::user()->isPedagogico)
                                 <form method="POST" action="{{ route('Comissoes.destroy', $comissao->id) }}"
                                     onsubmit="return confirm('Tem a certeza que pretende remover esta comissão?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-outline" style="color:#dc2626;">Remover comissão</button>
                                 </form>
+                                @endif
                             </div>
 
                             <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-color);">
@@ -73,6 +75,7 @@
                                             <strong>{{ $membro->funcionario->funcionario->name ?? 'Funcionário sem nome' }}</strong>
                                             <span class="badge badge-orange">{{ $membro->funcao }}</span>
                                         </div>
+                                        @if(Auth::user()->isPedagogico)
                                         <form method="POST" action="{{ route('Comissoes.membro.destroy', $membro->id) }}"
                                             onsubmit="return confirm('Remover este membro da comissão?')">
                                             @csrf
@@ -81,6 +84,7 @@
                                                 Remover
                                             </button>
                                         </form>
+                                        @endif
                                     </div>
                                 @empty
                                     <p class="card-subtitle">Nenhum membro registado nesta comissão.</p>

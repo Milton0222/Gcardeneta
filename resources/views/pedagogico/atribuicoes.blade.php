@@ -79,11 +79,13 @@
                         <td>{{$atribuicao->lectivo->designacao}}</td>
                         <td class="flex flex items-center gap-4">
                            <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
+                            @if(Auth::user()->isPedagogico)
                             <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                     @empty
@@ -163,11 +165,13 @@
                         <td>{{$atribuicao->lectivo->designacao}}</td>
                        <td class="flex flex items-center gap-4">
                            <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
+                            @if(Auth::user()->isPedagogico)
                             <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                     @empty
@@ -212,11 +216,13 @@
                         <td>{{$atribuicao->lectivo->designacao}}</td>
                         <td class="flex flex items-center gap-4">
                             <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
+                            @if(Auth::user()->isPedagogico)
                             <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                     @empty
@@ -251,11 +257,13 @@
                         <td>{{$atribuicao->lectivo->designacao}}</td>
                         <td class="flex flex items-center gap-4">
                             <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
+                            @if(Auth::user()->isPedagogico)
                             <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                     @empty

@@ -8,6 +8,7 @@ use App\Models\atribuicoes;
 use App\Models\avaliacoes;
 use App\Models\encarregados;
 use App\Models\matriculas;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -19,18 +20,8 @@ class consultaController extends Controller
      */
     public function index()
     {
-        if(Auth::user()->isEncarregado){
-             $dado=encarregados::where('user_id', Auth::user()->id)->first();
-             $dados = $dado
-                 ? alunos::where('encarregado_id', $dado->id)->get()
-                 : collect();
+        $dados = $this->alunosPermitidos();
 
-        }elseif(Auth::user()->isAluno){
-             $dados=alunos::where('user_id', Auth::user()->id)->get();
-        }else{
-             $dados=alunos::get();
-        }
-//dd($dados);
         return view('consultas.alunos', compact('dados'));
     }
 
@@ -109,11 +100,101 @@ class consultaController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function assiduidade()
+    public function assiduidade(Request $request)
     {
-        //
+        $dados = $this->alunosPermitidos();
+        $filtros = $request->validate([
+            'aluno_id' => ['nullable', 'integer'],
+            'matricula_id' => ['nullable', 'integer'],
+            'periodo' => ['nullable', 'in:semanal,mensal'],
+            'data' => ['nullable', 'date'],
+        ]);
 
-        return view('consultas.assiduidades');
+        $periodo = $filtros['periodo'] ?? 'mensal';
+        $dataSelecionada = CarbonImmutable::parse($filtros['data'] ?? now()->toDateString());
+        $alunoSelecionado = null;
+        $matriculas = collect();
+        $matriculaSelecionada = null;
+        $dias = collect();
+        $totalPresencas = 0;
+        $totalFaltas = 0;
+
+        if (!empty($filtros['aluno_id'])) {
+            $alunoSelecionado = $dados->firstWhere('id', (int) $filtros['aluno_id']);
+            if (!$alunoSelecionado) {
+                abort(404);
+            }
+
+            $matriculas = matriculas::with([
+                'turma.classe',
+                'turma.lectivo',
+            ])
+                ->where('aluno_id', $alunoSelecionado->id)
+                ->get()
+                ->sort(function ($a, $b) {
+                    $inicioA = $a->turma->lectivo->data_inicio ?? '';
+                    $inicioB = $b->turma->lectivo->data_inicio ?? '';
+
+                    if ($inicioA === $inicioB) {
+                        return $b->created_at <=> $a->created_at;
+                    }
+
+                    return $inicioB <=> $inicioA;
+                })
+                ->values();
+
+            if (!empty($filtros['matricula_id'])) {
+                $matriculaSelecionada = $matriculas->firstWhere('id', (int) $filtros['matricula_id']);
+                if (!$matriculaSelecionada) {
+                    abort(404);
+                }
+            }
+        }
+
+        if ($matriculaSelecionada) {
+            [$inicio, $fim] = $periodo === 'semanal'
+                ? [$dataSelecionada->startOfWeek(CarbonImmutable::MONDAY), $dataSelecionada->endOfWeek(CarbonImmutable::SUNDAY)]
+                : [$dataSelecionada->startOfMonth(), $dataSelecionada->endOfMonth()];
+
+            $marcacoes = assiduidades::where('matricula_id', $matriculaSelecionada->id)
+                ->whereBetween('data', [$inicio->toDateString(), $fim->toDateString()])
+                ->get()
+                ->keyBy(fn ($marcacao) => $marcacao->data->format('Y-m-d'));
+
+            $dia = $inicio;
+            while ($dia->lte($fim)) {
+                if ($dia->isWeekday()) {
+                    $marcacao = $marcacoes->get($dia->toDateString());
+                    $tipo = $marcacao?->tipo;
+
+                    if ($tipo === 'P') {
+                        $totalPresencas++;
+                    } elseif ($tipo === 'F') {
+                        $totalFaltas++;
+                    }
+
+                    $dias->push([
+                        'data' => $dia,
+                        'tipo' => $tipo,
+                    ]);
+                }
+
+                $dia = $dia->addDay();
+            }
+        }
+
+        return view('consultas.assiduidades', compact(
+            'dados',
+            'filtros',
+            'periodo',
+            'dataSelecionada',
+            'alunoSelecionado',
+            'matriculas',
+            'matriculaSelecionada',
+            'dias',
+            'totalPresencas',
+            'totalFaltas'
+        ));
     }
 
     /**
@@ -149,6 +230,21 @@ class consultaController extends Controller
         }
 
         return $query->firstOrFail();
+    }
+
+    private function alunosPermitidos()
+    {
+        $user = Auth::user();
+        $query = alunos::with('perfilAluno');
+
+        if ($user->isEncarregado) {
+            $encarregadoId = encarregados::where('user_id', $user->id)->value('id');
+            $query->where('encarregado_id', $encarregadoId ?: 0);
+        } elseif ($user->isAluno) {
+            $query->where('user_id', $user->id);
+        }
+
+        return $query->get();
     }
 
     private function boletimDaMatricula(alunos $aluno, matriculas $matricula): array

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\alunoController;
+use App\Http\Controllers\auditoriaController;
 use App\Http\Controllers\comissoesController;
 use App\Http\Controllers\consultaController;
 use App\Http\Controllers\Controller;
@@ -35,44 +36,77 @@ Route::middleware([
 ])->group(function () {
 
     //gerir alunos
-    Route::resource('/Aluno', alunoController::class);
-    Route::post('/Aluno/{aluno}/matricula', [alunoController::class, 'matriculaStore'])->name('Aluno.matricula.store');
-    Route::patch('/Aluno/{aluno}/matricula/{matricula}/confirmar', [alunoController::class, 'matriculaConfirm'])->name('Aluno.matricula.confirm');
+    Route::middleware('role:secretaria')->group(function () {
+        Route::resource('/Aluno', alunoController::class)->except('destroy');
+        Route::post('/Aluno/{aluno}/matricula', [alunoController::class, 'matriculaStore'])->name('Aluno.matricula.store');
+        Route::patch('/Aluno/{aluno}/matricula/{matricula}/confirmar', [alunoController::class, 'matriculaConfirm'])->name('Aluno.matricula.confirm');
+    });
+    Route::delete('/Aluno/{Aluno}', [alunoController::class, 'destroy'])->middleware('role:pedagogico')->name('Aluno.destroy');
 
     //consultas alunos, boletim
-    Route::resource('/Consulta', consultaController::class);
-    Route::get('/consulta/assiduidade', [consultaController::class, 'assiduidade'])->name('consulta.assiduidade');
+    Route::middleware('role:comum')->group(function () {
+        Route::resource('/Consulta', consultaController::class)->only(['index', 'show']);
+        Route::get('/consulta/assiduidade', [consultaController::class, 'assiduidade'])->name('consulta.assiduidade');
+    });
 
     //gerir encarregados
-    Route::resource('/Encarregado', encarregadoController::class);
+    Route::middleware('role:secretaria')->group(function () {
+        Route::resource('/Encarregado', encarregadoController::class)->except('destroy');
+    });
+    Route::delete('/Encarregado/{Encarregado}', [encarregadoController::class, 'destroy'])->middleware('role:pedagogico')->name('Encarregado.destroy');
 
     //gerir turmas
-    Route::resource('/Turma', turmaController::class);
-    Route::post('/Turma/{turma}/presenca', [turmaController::class, 'presencaStore'])->name('Turma.presenca.store');
-    Route::post('/Turma/{turma}/mapa-presencas', [turmaController::class, 'mapaPresencasStore'])->name('Turma.mapa-presencas.store');
-    Route::post('/Turma/{turma}/avaliacao', [turmaController::class, 'avaliacaoStore'])->name('Turma.avaliacao.store');
-    Route::post('/Turma/{turma}/mapa-avaliacoes', [turmaController::class, 'mapaAvaliacoesStore'])->name('Turma.mapa-avaliacoes.store');
+    Route::middleware('role:secretaria,professor')->group(function () {
+        Route::get('/Turma', [turmaController::class, 'index'])->name('Turma.index');
+        Route::get('/Turma/{Turma}', [turmaController::class, 'show'])->name('Turma.show');
+    });
+    Route::middleware('role:secretaria')->group(function () {
+        Route::post('/Turma', [turmaController::class, 'store'])->name('Turma.store');
+        Route::put('/Turma/{Turma}', [turmaController::class, 'update'])->name('Turma.update');
+    });
+    Route::delete('/Turma/{Turma}', [turmaController::class, 'destroy'])->middleware('role:pedagogico')->name('Turma.destroy');
+    Route::middleware('role:secretaria,professor')->group(function () {
+        Route::post('/Turma/{turma}/presenca', [turmaController::class, 'presencaStore'])->name('Turma.presenca.store');
+        Route::post('/Turma/{turma}/mapa-presencas', [turmaController::class, 'mapaPresencasStore'])->name('Turma.mapa-presencas.store');
+        Route::post('/Turma/{turma}/avaliacao', [turmaController::class, 'avaliacaoStore'])->name('Turma.avaliacao.store');
+        Route::post('/Turma/{turma}/mapa-avaliacoes', [turmaController::class, 'mapaAvaliacoesStore'])->name('Turma.mapa-avaliacoes.store');
+    });
 
     //gerir funcionarios
-    Route::resource('/Funcionario', funcController::class);
+    Route::middleware('role:secretaria')->group(function () {
+        Route::resource('/Funcionario', funcController::class)->except('destroy');
+    });
+    Route::delete('/Funcionario/{Funcionario}', [funcController::class, 'destroy'])->middleware('role:pedagogico')->name('Funcionario.destroy');
 
     //gerir disciplina
-    Route::resource('/Disciplina', disciplinaController::class);
-    Route::post('/Atribuição/Salvar',[disciplinaController::class,'atribuicaoStore'])->name('atribuicao.store');
-    Route::delete('/Atribuição/{id}',[disciplinaController::class, 'atribuicaoDestroy'])->name('atribuicao.destroy');
+    Route::middleware('role:secretaria')->group(function () {
+        Route::resource('/Disciplina', disciplinaController::class)->except('destroy');
+        Route::post('/Atribuição/Salvar',[disciplinaController::class,'atribuicaoStore'])->name('atribuicao.store');
+    });
+    Route::delete('/Disciplina/{Disciplina}', [disciplinaController::class, 'destroy'])->middleware('role:pedagogico')->name('Disciplina.destroy');
+    Route::delete('/Atribuição/{id}',[disciplinaController::class, 'atribuicaoDestroy'])->middleware('role:pedagogico')->name('atribuicao.destroy');
 
     //gerir pauta
-    Route::resource('/Pauta', pautaController::class);
-    Route::get('/pauta/revisão', [pautaController::class, 'revisao'])->name('pauta.revisao');
+    Route::get('/Pauta', [pautaController::class, 'index'])->middleware('role:secretaria,comum')->name('Pauta.index');
+    Route::get('/Pauta/create', [pautaController::class, 'create'])->middleware('role:secretaria')->name('Pauta.create');
+    Route::post('/Pauta', [pautaController::class, 'store'])->middleware('role:secretaria')->name('Pauta.store');
+    Route::get('/pauta/revisão', [pautaController::class, 'revisao'])->middleware('role:membro,cordenador')->name('pauta.revisao');
+    Route::post('/Pauta/{pauta}/revisao', [pautaController::class, 'revisar'])->middleware('role:membro,cordenador')->name('Pauta.revisar');
+
+    //auditoria
+    Route::get('/auditoria', [auditoriaController::class, 'index'])->middleware('role:pedagogico')->name('Auditoria.index');
 
     //gerrir comissoes
-    Route::post('/Comissoes/{comissao}/membro', [comissoesController::class, 'membroStore'])->name('Comissoes.membro.store');
-    Route::delete('/Comissoes/membro/{membro}', [comissoesController::class, 'membroDestroy'])->name('Comissoes.membro.destroy');
-    Route::resource('/Comissoes', comissoesController::class);
+    Route::middleware('role:secretaria')->group(function () {
+        Route::post('/Comissoes/{comissao}/membro', [comissoesController::class, 'membroStore'])->name('Comissoes.membro.store');
+        Route::resource('/Comissoes', comissoesController::class)->except('destroy');
+    });
+    Route::delete('/Comissoes/membro/{membro}', [comissoesController::class, 'membroDestroy'])->middleware('role:pedagogico')->name('Comissoes.membro.destroy');
+    Route::delete('/Comissoes/{Comissoes}', [comissoesController::class, 'destroy'])->middleware('role:pedagogico')->name('Comissoes.destroy');
 
     //configuracoes
 
-    Route::prefix('configuracao')->name('configuracao.')->controller(ConfiguracaoController::class)->group(function () {
+    Route::prefix('configuracao')->middleware('role:pedagogico')->name('configuracao.')->controller(ConfiguracaoController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/anos-lectivos', 'storeAnoLectivo')->name('anos.store');
         Route::put('/anos-lectivos/{anoLectivo}', 'updateAnoLectivo')->name('anos.update');

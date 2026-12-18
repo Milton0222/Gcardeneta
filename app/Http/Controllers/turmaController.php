@@ -7,6 +7,7 @@ use App\Models\assiduidades;
 use App\Models\avaliacoes;
 use App\Models\atribuicoes;
 use App\Models\classes;
+use App\Models\discplinas;
 use App\Models\funcionarios;
 use App\Models\matriculas;
 use App\Models\turmas;
@@ -16,6 +17,7 @@ use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Services\AuditLogger;
 
 class turmaController extends Controller
 {
@@ -37,6 +39,27 @@ class turmaController extends Controller
            }
            if(filled($request->classe)){
             $query->where('classe_id',$request->classe);
+           }
+
+           if (Auth::user()->isProfessor && !Auth::user()->isPedagogico && !Auth::user()->isSecretaria) {
+               $funcionarioId = funcionarios::where('user_id', Auth::id())->value('id');
+                  $atribuicoes = $funcionarioId
+                      ? atribuicoes::where('professor_id', $funcionarioId)->get(['classe_id', 'lectivo_id'])
+                      : collect();
+
+               $query->where(function ($turmaQuery) use ($atribuicoes) {
+                   if ($atribuicoes->isEmpty()) {
+                       $turmaQuery->whereRaw('0 = 1');
+                       return;
+                   }
+
+                   foreach ($atribuicoes as $atribuicao) {
+                       $turmaQuery->orWhere(function ($par) use ($atribuicao) {
+                           $par->where('classe_id', $atribuicao->classe_id)
+                               ->where('lectivo_id', $atribuicao->lectivo_id);
+                       });
+                   }
+               });
            }
 
         $turmas = $query->orderby('created_at', 'desc')->get();
@@ -73,7 +96,7 @@ class turmaController extends Controller
             'lectivo_id' => ['required', 'integer', 'exists:ano_lectivos,id']
         ]);
 
-        if (Auth::user()->isPedagogico) {
+        if (Auth::user()->isPedagogico || Auth::user()->isSecretaria) {
             if (!turmas::where('turno', $dados['turno'])->where('designacao', $dados['designacao'])->where('lectivo_id', $dados['lectivo_id'])->first()) {
                 turmas::create($dados);
                 alert('Registando Turma...', 'Turma ' . $dados['designacao'] . ' Registada.', 'success');
@@ -92,8 +115,11 @@ class turmaController extends Controller
     public function show(Request $request, $id)
     {
         //
-        if(Auth::user()->isProfessor || Auth::user()->isSecretaria || Auth::user()->isPedagogico){
-            $turma = turmas::with([
+        if (!Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            abort(403);
+        }
+
+        $turma = turmas::with([
                 'classe',
                 'lectivo',
                 'cordenador.funcionario',
@@ -102,15 +128,22 @@ class turmaController extends Controller
                 'matriculas.avaliacoes',
             ])
                 ->findOrFail($id);
-        }else{
-             alert('Validando Utilizador.', 'Acesso negado, consultar administrador.');
-             return redirect()->route('Turma.index');
+
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico
+            && !$this->professorPodeAcessarTurma($turma)) {
+            abort(403);
         }
 
-        $disciplinas = atribuicoes::with('disciplina')
+        $disciplinasQuery = atribuicoes::with('disciplina')
             ->where('classe_id', $turma->classe_id)
             ->where('lectivo_id', $turma->lectivo_id)
-            ->whereNotNull('disciplina_id')
+            ->whereNotNull('disciplina_id');
+
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            $disciplinasQuery->where('professor_id', $this->professorId($turma));
+        }
+
+        $disciplinas = $disciplinasQuery
             ->get()
             ->pluck('disciplina')
             ->filter()
@@ -144,17 +177,29 @@ class turmaController extends Controller
         ]);
 
         $turma = turmas::findOrFail($turma);
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico
+            && !$this->professorPodeAcessarTurma($turma)) {
+            abort(403);
+        }
         $matricula = matriculas::where('turma_id', $turma->id)
             ->where('estado', 'Retido')
             ->findOrFail($dados['matricula_id']);
 
-        assiduidades::create([
+        $presenca = assiduidades::create([
             'tipo' => $dados['tipo'],
             'estado' => 1,
             'trimestre' => $dados['trimestre'],
             'matricula_id' => $matricula->id,
             'professor_id' => $this->professorId($turma),
         ]);
+
+        AuditLogger::registrar(
+            'Registo de presença',
+            'Presença',
+            $presenca->id,
+            'Turma '.$turma->designacao.' · Matrícula #'.$matricula->id,
+            route('Turma.show', $turma->id)
+        );
 
         alert('Registando Presença...', 'A marcação foi registada com sucesso.', 'success');
         return redirect()->route('Turma.show', $turma->id);
@@ -175,6 +220,10 @@ class turmaController extends Controller
         ]);
 
         $turma = turmas::findOrFail($turma);
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico
+            && !$this->professorPodeAcessarTurma($turma)) {
+            abort(403);
+        }
         $attendanceDates = $this->weekdayDatesForMonth($dados['mes']);
         $validDates = array_keys($attendanceDates);
         $matriculaIds = array_keys($dados['presencas']);
@@ -222,6 +271,14 @@ class turmaController extends Controller
             }
         });
 
+        AuditLogger::registrar(
+            'Registo de mapa de presenças',
+            'Mapa de presenças',
+            $turma->id,
+            'Turma '.$turma->designacao.' · Mês '.$dados['mes'],
+            route('Turma.show', ['Turma' => $turma->id, 'mes' => $dados['mes']])
+        );
+
         alert('Registando Presenças...', 'O mapa mensal foi guardado com sucesso.', 'success');
 
         return redirect()->to(route('Turma.show', $turma->id).'?mes='.rawurlencode($dados['mes']).'#marcacao-presencas');
@@ -258,26 +315,44 @@ class turmaController extends Controller
         ]);
 
         $turma = turmas::findOrFail($turma);
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico
+            && !$this->professorPodeAcessarTurma($turma)) {
+            abort(403);
+        }
         $matricula = matriculas::where('turma_id', $turma->id)
             ->where('estado', 'Retido')
             ->findOrFail($dados['matricula_id']);
 
-        $disciplinaPermitida = atribuicoes::where('classe_id', $turma->classe_id)
+        $disciplinaQuery = atribuicoes::where('classe_id', $turma->classe_id)
             ->where('lectivo_id', $turma->lectivo_id)
-            ->where('disciplina_id', $dados['disciplina_id'])
-            ->exists();
+            ->where('disciplina_id', $dados['disciplina_id']);
+
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            $disciplinaQuery->where('professor_id', $this->professorId($turma));
+        }
+
+        $disciplinaPermitida = $disciplinaQuery->exists();
 
         if (!$disciplinaPermitida) {
             return back()->withErrors(['disciplina_id' => 'Esta disciplina não pertence à turma.']);
         }
 
-        avaliacoes::create([
+        $avaliacao = avaliacoes::create([
             'trimestre' => $dados['trimestre'],
             'tipo' => $dados['tipo'],
             'nota' => $dados['nota'],
             'matricula_id' => $matricula->id,
             'disciplina_id' => $dados['disciplina_id'],
         ]);
+
+        $disciplina = discplinas::findOrFail($dados['disciplina_id']);
+        AuditLogger::registrar(
+            'Lançamento de avaliação',
+            'Avaliação',
+            $avaliacao->id,
+            'Turma '.$turma->designacao.' · '.$disciplina->nome,
+            route('Turma.show', ['Turma' => $turma->id, 'disciplina_id' => $disciplina->id])
+        );
 
         alert('Registando Avaliação...', 'A avaliação foi registada com sucesso.', 'success');
         return redirect()->route('Turma.show', $turma->id);
@@ -296,10 +371,20 @@ class turmaController extends Controller
         ]);
 
         $turma = turmas::findOrFail($turma);
-        $disciplinaPermitida = atribuicoes::where('classe_id', $turma->classe_id)
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico
+            && !$this->professorPodeAcessarTurma($turma)) {
+            abort(403);
+        }
+
+        $disciplinaQuery = atribuicoes::where('classe_id', $turma->classe_id)
             ->where('lectivo_id', $turma->lectivo_id)
-            ->where('disciplina_id', $dados['disciplina_id'])
-            ->exists();
+            ->where('disciplina_id', $dados['disciplina_id']);
+
+        if (Auth::user()->isProfessor && !Auth::user()->isSecretaria && !Auth::user()->isPedagogico) {
+            $disciplinaQuery->where('professor_id', $this->professorId($turma));
+        }
+
+        $disciplinaPermitida = $disciplinaQuery->exists();
 
         if (!$disciplinaPermitida) {
             return back()->withErrors(['disciplina_id' => 'Esta disciplina não pertence à turma.']);
@@ -365,6 +450,15 @@ class turmaController extends Controller
             }
         }
 
+        $disciplina = discplinas::findOrFail($dados['disciplina_id']);
+        AuditLogger::registrar(
+            'Lançamento de mapa de avaliações',
+            'Mapa de avaliações',
+            $turma->id,
+            'Turma '.$turma->designacao.' · '.$disciplina->nome,
+            route('Turma.show', ['Turma' => $turma->id, 'disciplina_id' => $disciplina->id])
+        );
+
         alert('Registando Mapa de Avaliações...', 'As notas do mapa foram guardadas com sucesso.', 'success');
         return redirect()->route('Turma.show', [
             'Turma' => $turma->id,
@@ -377,6 +471,17 @@ class turmaController extends Controller
         $funcionario = funcionarios::where('user_id', Auth::id())->first();
 
         return $funcionario ? $funcionario->id : $turma->cordenador_id;
+    }
+
+    private function professorPodeAcessarTurma(turmas $turma): bool
+    {
+        $funcionarioId = funcionarios::where('user_id', Auth::id())->value('id');
+
+        return $funcionarioId
+            && atribuicoes::where('professor_id', $funcionarioId)
+                ->where('classe_id', $turma->classe_id)
+                ->where('lectivo_id', $turma->lectivo_id)
+                ->exists();
     }
 
     /**

@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\alunos;
 use App\Models\atribuicoes;
 use App\Models\avaliacoes;
+use App\Models\comissao_membros;
 use App\Models\comissoes;
 use App\Models\encarregados;
+use App\Models\funcionarios;
 use App\Models\matriculas;
 use App\Models\pauta_itens;
+use App\Models\pauta_revisoes;
 use App\Models\pautas;
 use App\Models\turmas;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -327,7 +331,7 @@ class pautaController extends Controller
             );
         }
 
-        DB::transaction(function () use (
+        $pautaId = DB::transaction(function () use (
             $validated,
             $turma,
             $disciplinaId,
@@ -366,7 +370,22 @@ class pautaController extends Controller
                     'matricula_id' => $matricula->id,
                 ]);
             }
+
+            return $pauta->id;
         });
+
+        AuditLogger::registrar(
+            'Homologação de pauta',
+            'Pauta',
+            $pautaId,
+            'Turma '.$turma->designacao.' · '.$validated['trimestre'].' · '.$validated['tipo'],
+            route('Pauta.create', [
+                'turma_id' => $turma->id,
+                'tipo' => $validated['tipo'],
+                'trimestre' => $validated['trimestre'],
+                'disciplina_id' => $disciplinaId,
+            ])
+        );
 
         alert()->success('Pauta homologada com sucesso.');
 
@@ -381,11 +400,109 @@ class pautaController extends Controller
     /**
      * Display the specified resource.
      */
-    public function revisao()
+    public function revisao(Request $request)
     {
-        //
+        $funcionarioAtual = funcionarios::where('user_id', Auth::id())->first();
+        abort_unless($funcionarioAtual, 403);
 
-        return view('pedagogico.revisao');
+        $comissaoIds = comissoes::where('cordenador_id', $funcionarioAtual->id)
+            ->pluck('id')
+            ->merge(
+                comissao_membros::where('funcionario_id', $funcionarioAtual->id)
+                    ->pluck('comissao_id')
+            )
+            ->unique()
+            ->values();
+
+        $pautas = pautas::with([
+            'turma.classe',
+            'turma.lectivo',
+            'disciplina',
+            'comissao.cordenador.funcionario',
+            'comissao.membros',
+            'revisoes',
+            'itens.matricula.aluno.perfilAluno',
+        ])
+            ->where('estado', 'Homologado')
+            ->whereIn('comissao_id', $comissaoIds)
+            ->orderByDesc('data_homologado')
+            ->orderByDesc('id')
+            ->get();
+
+        $pautaId = $request->integer('pauta_id');
+        $pautaSelecionada = $pautaId
+            ? $pautas->firstWhere('id', $pautaId)
+            : $pautas->first();
+        abort_if($pautaId && !$pautaSelecionada, 404);
+
+        $estadoRevisao = null;
+        $aprovacoesMembros = 0;
+        $totalMembros = 0;
+        $aprovacaoCoordenador = false;
+        $decisaoAtual = null;
+
+        if ($pautaSelecionada) {
+            $estadoRevisao = $this->estadoRevisaoDaPauta($pautaSelecionada);
+            $membrosIds = $pautaSelecionada->comissao->membros
+                ->pluck('funcionario_id')
+                ->unique();
+            $totalMembros = $membrosIds->count();
+            $aprovacoesMembros = $pautaSelecionada->revisoes
+                ->whereIn('funcionario_id', $membrosIds)
+                ->where('decisao', 'Aprovado')
+                ->pluck('funcionario_id')
+                ->unique()
+                ->count();
+            $aprovacaoCoordenador = $pautaSelecionada->revisoes
+                ->where('funcionario_id', $pautaSelecionada->comissao->cordenador_id)
+                ->where('decisao', 'Aprovado')
+                ->isNotEmpty();
+            $decisaoAtual = $pautaSelecionada->revisoes
+                ->firstWhere('funcionario_id', $funcionarioAtual->id)
+                ?->decisao;
+        }
+
+        return view('pedagogico.revisao', compact(
+            'pautas',
+            'pautaSelecionada',
+            'funcionarioAtual',
+            'estadoRevisao',
+            'aprovacoesMembros',
+            'totalMembros',
+            'aprovacaoCoordenador',
+            'decisaoAtual'
+        ));
+    }
+
+    public function revisar(Request $request, pautas $pauta)
+    {
+        $dados = $request->validate([
+            'decisao' => ['required', 'in:Aprovado,Invalidado'],
+        ]);
+        $funcionarioAtual = funcionarios::where('user_id', Auth::id())->first();
+        abort_unless($funcionarioAtual, 403);
+
+        $comissao = comissoes::with('membros')
+            ->whereKey($pauta->comissao_id)
+            ->first();
+        abort_unless($comissao && $pauta->estado === 'Homologado', 404);
+
+        $eMembro = $comissao->membros
+            ->contains('funcionario_id', $funcionarioAtual->id);
+        $eCoordenador = $comissao->cordenador_id === $funcionarioAtual->id;
+        abort_unless($eMembro || $eCoordenador, 403);
+
+        pauta_revisoes::updateOrCreate(
+            [
+                'pauta_id' => $pauta->id,
+                'funcionario_id' => $funcionarioAtual->id,
+            ],
+            ['decisao' => $dados['decisao']]
+        );
+
+        alert()->success('A decisão de revisão foi registada com sucesso.');
+
+        return redirect()->route('pauta.revisao', ['pauta_id' => $pauta->id]);
     }
 
     /**
@@ -419,6 +536,32 @@ class pautaController extends Controller
         if (!$user || (!$user->isPedagogico && !$user->isSecretaria)) {
             abort(403);
         }
+    }
+
+    private function estadoRevisaoDaPauta(pautas $pauta): string
+    {
+        if ($pauta->revisoes->contains('decisao', 'Invalidado')) {
+            return 'Invalidado';
+        }
+
+        $membrosIds = $pauta->comissao->membros
+            ->pluck('funcionario_id')
+            ->unique();
+        $membrosAprovados = $pauta->revisoes
+            ->whereIn('funcionario_id', $membrosIds)
+            ->where('decisao', 'Aprovado')
+            ->pluck('funcionario_id')
+            ->unique();
+        $coordenadorAprovou = $pauta->revisoes
+            ->where('funcionario_id', $pauta->comissao->cordenador_id)
+            ->where('decisao', 'Aprovado')
+            ->isNotEmpty();
+
+        if ($membrosAprovados->count() === $membrosIds->count() && $coordenadorAprovou) {
+            return 'Aprovado';
+        }
+
+        return $pauta->revisoes->isNotEmpty() ? 'Em análise' : 'Pendente';
     }
 
     private function disciplinasDaTurma(turmas $turma)

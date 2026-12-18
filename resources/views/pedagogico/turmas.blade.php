@@ -11,9 +11,11 @@
             <h3 class="card-title">Turmas Registadas ({{$turmas->count()}})</h3>
             <p class="card-subtitle">7.ª, 8.ª e 9.ª Classes • Turnos Manhã e Tarde</p>
         </div>
+        @if(Auth::user()->isPedagogico || Auth::user()->isSecretaria)
         <button type="button" class="btn btn-primary" onclick="openRegisterModal('turma')">
             + Registar Nova Turma
         </button>
+        @endif
     </div>
 
     <div class="filters-bar">
@@ -71,12 +73,16 @@
                         <button onclick="return window.location.href=`{{route('Turma.show', $turma->id)}}`" type="button" title="Ficha pedagógica" class="rounded p-1 text-gray-600 hover:bg-gray-100">
                             <i aria-hidden="true" class="fa-solid fa-eye"></i>
                         </button>
+                        @if(Auth::user()->isPedagogico || Auth::user()->isSecretaria)
                         <button form="" type="submit" onclick="update(@js($turma))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>
+                        @endif
+                        @if(Auth::user()->isPedagogico)
                         <form method="POST" action="{{route('Turma.destroy',$turma->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\n{{$turma->designacao}}:?`)">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
                         </form>
+                        @endif
 
                     </td>
                 </tr>
@@ -93,6 +99,7 @@
     @endsection
 
 
+    @if(Auth::user()->isPedagogico || Auth::user()->isSecretaria)
     @section('conteudo')
     <!--Modal register-->
     <div class="modal-head">
@@ -169,6 +176,7 @@
         </div>
     </form>
     @endsection
+    @endif
 
 </x-app-layout>
 <script>

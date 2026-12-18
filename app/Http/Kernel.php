@@ -58,6 +58,7 @@ class Kernel extends HttpKernel
         'comum'=>\App\Http\Middleware\comum::class,
         'professor'=>\App\Http\Middleware\professor::class,
         'membro'=>\App\Http\Middleware\membro::class,
+        'role'=>\App\Http\Middleware\role::class,
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,

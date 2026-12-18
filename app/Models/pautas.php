@@ -22,4 +22,29 @@ class pautas extends Model
     protected $casts = [
         'data_homologado' => 'date',
     ];
+
+    public function turma()
+    {
+        return $this->belongsTo(turmas::class, 'turma_id');
+    }
+
+    public function disciplina()
+    {
+        return $this->belongsTo(discplinas::class, 'disciplina_id');
+    }
+
+    public function comissao()
+    {
+        return $this->belongsTo(comissoes::class, 'comissao_id');
+    }
+
+    public function itens()
+    {
+        return $this->hasMany(pauta_itens::class, 'pauta_id');
+    }
+
+    public function revisoes()
+    {
+        return $this->hasMany(pauta_revisoes::class, 'pauta_id');
+    }
 }

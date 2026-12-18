@@ -52,11 +52,13 @@
                     <td>{{$func->funcionario->email}}</td>
                     <td class="flex flex items-center gap-4">
                         <button form="" type="submit" onclick="update(@js($func))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>
+                        @if(Auth::user()->isPedagogico)
                         <form method="POST" action="{{route('Funcionario.destroy',$func->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\n{{$func->funcionario->name}}:?`)">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
                         </form>
+                        @endif
 
                     </td>
                 </tr>
