@@ -121,7 +121,7 @@
                             <button class="dropdown-sub-btn" id="sub-pauta-consulta"
                                 onclick="return window.location.href=`{{route('Pauta.index')}}`">Consulta de Pauta e Avaliações</button>
                             <button class="dropdown-sub-btn" id="sub-cad-assiduidade"
-                                onclick="openAdminSection('cad-assiduidade', this)">Mapa de Assiduidade</button>
+                                onclick="return window.location.href=`{{route('consulta.assiduidade')}}`">Mapa de Assiduidade</button>
                         </div>
                     </div>
 
@@ -144,7 +144,7 @@
                             <button class="dropdown-sub-btn" id="sub-dir-comissao"
                                 onclick="return window.location.href=`{{route('Comissoes.index')}}`">Comissões & Membros</button>
                             <button class="dropdown-sub-btn" id="sub-dir-revisoes"
-                                onclick="openAdminSection('dir-revisoes', this)">Revisão de Notas</button>
+                                onclick="return window.location.href=`{{route('pauta.revisao')}}`">Revisão de Notas</button>
                         </div>
                     </div>
 
@@ -177,15 +177,15 @@
                                     <path
                                         d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                                 </svg>
-                                Segurança & Logs
+                                Definições
                             </span>
                             <svg class="svg-icon chevron-icon" viewBox="0 0 24 24">
                                 <polyline points="6 9 12 15 18 9" />
                             </svg>
                         </button>
                         <div class="dropdown-menu-list">
-                            <button class="dropdown-sub-btn" id="sub-adm-logs" onclick="openAdminSection('adm-logs', this)">Logs de
-                                Auditoria</button>
+                            <!--<button class="dropdown-sub-btn" id="sub-adm-logs" onclick="openAdminSection('adm-logs', this)">Logs de
+                                Auditoria</button>-->
                             @if(Auth::user()->isPedagogico)
                             <button class="dropdown-sub-btn" onclick="return window.location.href=`{{route('configuracao.index')}}`">Configuração do Sistema</button>
                             @endif

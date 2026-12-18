@@ -53,6 +53,11 @@ class Kernel extends HttpKernel
      * @var array<string, class-string|string>
      */
     protected $middlewareAliases = [
+        'pedagogico'=>\App\Http\Middleware\pedagogico::class,
+        'secretaria'=>\App\Http\Middleware\secretaria::class,
+        'comum'=>\App\Http\Middleware\comum::class,
+        'professor'=>\App\Http\Middleware\professor::class,
+        'membro'=>\App\Http\Middleware\membro::class,
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,

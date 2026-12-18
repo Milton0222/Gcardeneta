@@ -41,6 +41,7 @@ Route::middleware([
 
     //consultas alunos, boletim
     Route::resource('/Consulta', consultaController::class);
+    Route::get('/consulta/assiduidade', [consultaController::class, 'assiduidade'])->name('consulta.assiduidade');
 
     //gerir encarregados
     Route::resource('/Encarregado', encarregadoController::class);
@@ -62,6 +63,7 @@ Route::middleware([
 
     //gerir pauta
     Route::resource('/Pauta', pautaController::class);
+    Route::get('/pauta/revisão', [pautaController::class, 'revisao'])->name('pauta.revisao');
 
     //gerrir comissoes
     Route::post('/Comissoes/{comissao}/membro', [comissoesController::class, 'membroStore'])->name('Comissoes.membro.store');

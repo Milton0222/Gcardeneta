@@ -78,7 +78,12 @@
                         </td>
                         <td>{{$atribuicao->lectivo->designacao}}</td>
                         <td class="flex flex items-center gap-4">
-
+                           <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
+                            <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
+                            </form>
                         </td>
                     </tr>
                     @empty
@@ -156,8 +161,13 @@
                             {{$atribuicao->classe->nome ?: 'n/d'}} Classe
                         </td>
                         <td>{{$atribuicao->lectivo->designacao}}</td>
-                        <td class="flex flex items-center gap-4">
-
+                       <td class="flex flex items-center gap-4">
+                           <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
+                            <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
+                            </form>
                         </td>
                     </tr>
                     @empty
@@ -201,7 +211,12 @@
                         </td>
                         <td>{{$atribuicao->lectivo->designacao}}</td>
                         <td class="flex flex items-center gap-4">
-
+                            <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
+                            <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline" title="Apagar Dados"> <i aria-hidden="true" class="fa-solid fa-trash-can"></i></button>
+                            </form>
                         </td>
                     </tr>
                     @empty
@@ -235,7 +250,7 @@
                         </td>
                         <td>{{$atribuicao->lectivo->designacao}}</td>
                         <td class="flex flex items-center gap-4">
-                            <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>
+                            <!-- <button form="" type="submit" onclick="update(@js($atribuicao))" class="btn btn-soft" title="Actualizar dados"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i></button>-->
                             <form method="POST" action="{{route('atribuicao.destroy',$atribuicao->id)}}" onsubmit="return confirm(`Tem a certeza que pretende apagar\nNº:{{$atribuicao->id}}:?`)">
                                 @csrf
                                 @method('DELETE')
@@ -282,7 +297,7 @@
         activateTab(tabs[0]);
     })();
 
-    function update(dado){
+    function update(dado) {
 
     }
 </script>

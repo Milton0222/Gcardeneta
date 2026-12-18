@@ -14,13 +14,13 @@ return new class extends Migration
         Schema::create('pautas', function (Blueprint $table) {
             $table->id();
             $table->enum('trimestre',['1º trimestre','2º trimestre','3º trimestre']);
-            $table->enum('estado',['Homologado','Não Homologado']);
+            $table->enum('estado',['Homologado','Não Homologado','Em análise'])->name('Em análise');
             $table->date('data_homologado')->nullable();
             $table->enum('tipo',['Mini Pauta','Final']);
 
             $table->unsignedBigInteger('turma_id');
             $table->unsignedBigInteger('disciplina_id')->nullable();
-            $table->unsignedBigInteger('comissao_id');
+            $table->unsignedBigInteger('comissao_id')->nullable();
 
             $table->foreign('turma_id')->references('id')->on('turmas')->onUpdate('cascade');
             $table->foreign('disciplina_id')->references('id')->on('discplinas')->onUpdate('cascade');
